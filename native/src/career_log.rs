@@ -187,7 +187,20 @@ pub fn note_response(bytes: &[u8]) {
 
     // Build the trimmed turn record.
     let mut rec = JsonMap::new();
-    rec.insert("chara_info".into(), subset(ci, CHARA_KEEP));
+    let mut chara = subset(ci, CHARA_KEEP);
+    // unchecked_event_array is listed in CHARA_KEEP but sits BESIDE chara_info in the response, so
+    // subset() never found it and no career ever recorded its events (found 2026-11-06). Take it from
+    // the response and keep it where CHARA_KEEP meant it to be.
+    if map_get(ci, "unchecked_event_array").is_none() {
+        let mut ev: Vec<&Value> = Vec::new();
+        find_key(&root, "unchecked_event_array", &mut ev);
+        if let (Some(arr), Some(obj)) = (ev.into_iter().find(|a| as_arr(a).is_some()), chara.as_object_mut()) {
+            let mut jv = to_json(arr);
+            scrub(&mut jv);
+            obj.insert("unchecked_event_array".into(), jv);
+        }
+    }
+    rec.insert("chara_info".into(), chara);
     let mut home_cmds: Vec<&Value> = Vec::new();
     find_key(&root, "command_info_array", &mut home_cmds);
     if let Some(arr) = home_cmds.iter().find(|a| {
