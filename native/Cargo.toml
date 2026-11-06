@@ -97,3 +97,7 @@ strip = true
 # hudhook 0.6.5 maps mouse buttons as ImGui keyboard aliases, which trips ImGui's
 # AddKeyEvent assert on click. Local patch removes those alias keys.
 hudhook = { path = "vendor/hudhook-0.6.5" }
+# retour 0.3.1 reuses any trampoline pool within +/- 2 GiB of a target, so a RIP-relative
+# prologue operand could relocate out of range and hit an assert (= abort at boot). Local patch
+# narrows the pool radius to 1 GiB (vendor/retour-0.3.1/src/arch/memory.rs).
+retour = { path = "vendor/retour-0.3.1" }
