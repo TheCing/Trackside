@@ -37,8 +37,12 @@ const RESULT_MARKER: &[u8] = b"progress_log_info";
 const STRIP: &[&str] = &[
     "viewer_id", "device", "device_id", "device_name", "graphics_device_name", "ip_address",
     "platform_os_version", "carrier", "keychain", "locale", "button_info", "dmm_viewer_id",
-    "dmm_onetime_token", "steam_id", "steam_session_auth_ticket",
+    // Global's start request calls it `steam_session_ticket` (found 2026-12-02: every Global setup
+    // written before this kept the live ticket); the older name stays in case JP or a build uses it.
+    "dmm_onetime_token", "steam_id", "steam_session_ticket", "steam_session_auth_ticket",
 ];
+/// Response-header fields stripped from a persisted result: the session id and the account id.
+const STRIP_RESULT_HEADERS: &[&str] = &["sid", "viewer_id"];
 
 static SETUPS: AtomicU64 = AtomicU64::new(0);
 static RESULTS: AtomicU64 = AtomicU64::new(0);
@@ -114,7 +118,12 @@ pub fn note_response(bytes: &[u8]) {
         .unwrap_or(0);
 
     let ts = now_ms();
-    let json = to_json(&v);
+    let mut json = to_json(&v);
+    if let Some(serde_json::Value::Object(h)) = json.get_mut("data_headers") {
+        for k in STRIP_RESULT_HEADERS {
+            h.remove(*k);
+        }
+    }
     let _ = std::fs::write(
         dir().join(format!("{ts}_result.json")),
         serde_json::to_vec_pretty(&json).unwrap_or_default(),
