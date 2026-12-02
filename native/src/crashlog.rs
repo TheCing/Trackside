@@ -183,6 +183,80 @@ extern "system" {
 
 const MAX_FRAMES: usize = 24;
 
+extern "system" {
+    fn NtQueryInformationThread(
+        thread: *mut c_void,
+        class: u32,
+        info: *mut c_void,
+        len: u32,
+        ret_len: *mut u32,
+    ) -> i32;
+}
+
+/// The thread's committed stack range [StackLimit, StackBase) from its TEB (NT_TIB at offset 0:
+/// StackBase +0x8, StackLimit +0x10 on x64). None when anything along the way is unreadable.
+unsafe fn thread_stack_bounds(h: *mut c_void) -> Option<(usize, usize)> {
+    #[repr(C)]
+    struct ThreadBasicInformation {
+        exit_status: i32,
+        teb: *mut c_void,
+        client_id: [usize; 2],
+        affinity: usize,
+        priority: i32,
+        base_priority: i32,
+    }
+    let mut tbi: ThreadBasicInformation = std::mem::zeroed();
+    let st = NtQueryInformationThread(
+        h,
+        0, // ThreadBasicInformation
+        &mut tbi as *mut _ as *mut c_void,
+        std::mem::size_of::<ThreadBasicInformation>() as u32,
+        std::ptr::null_mut(),
+    );
+    if st < 0 || tbi.teb.is_null() {
+        return None;
+    }
+    let teb = tbi.teb as usize;
+    let base = read_usize_guarded(teb + 0x8)?;
+    let limit = read_usize_guarded(teb + 0x10)?;
+    if limit < 0x10000 || base <= limit {
+        return None;
+    }
+    Some((limit, base))
+}
+
+/// Value of the frame register named in a function's UNWIND_INFO, if it uses one (0 = none).
+/// RtlVirtualUnwind rebuilds Rsp from that register for frame-pointer functions, so a stale or
+/// garbage value there is a read anywhere - the 2026-12-01 crash read address 0x78 that way.
+unsafe fn frame_register_value(image_base: u64, fentry: *mut c_void, ctx: &windows_sys::Win32::System::Diagnostics::Debug::CONTEXT) -> Option<Option<u64>> {
+    // RUNTIME_FUNCTION { BeginAddress, EndAddress, UnwindData } (RVAs)
+    // Each read goes through the guarded 8-byte read of the aligned word that holds it (a 4-aligned
+    // u32 and a single byte never straddle two words).
+    let a = fentry as usize + 8;
+    let unwind_rva = (read_usize_guarded(a & !7)? >> ((a & 7) * 8)) as u32;
+    let b = image_base as usize + unwind_rva as usize + 3; // UNWIND_INFO byte 3: FrameRegister | FrameOffset
+    let byte3 = (read_usize_guarded(b & !7)? >> ((b & 7) * 8)) as u8;
+    let reg = byte3 & 0x0F;
+    Some(match reg {
+        0 => None,
+        1 => Some(ctx.Rcx),
+        2 => Some(ctx.Rdx),
+        3 => Some(ctx.Rbx),
+        4 => Some(ctx.Rsp),
+        5 => Some(ctx.Rbp),
+        6 => Some(ctx.Rsi),
+        7 => Some(ctx.Rdi),
+        8 => Some(ctx.R8),
+        9 => Some(ctx.R9),
+        10 => Some(ctx.R10),
+        11 => Some(ctx.R11),
+        12 => Some(ctx.R12),
+        13 => Some(ctx.R13),
+        14 => Some(ctx.R14),
+        _ => Some(ctx.R15),
+    })
+}
+
 /// Capture `tid`'s call stack: suspend, grab the context, RESUME, then unwind the copy.
 ///
 /// Two lessons are load-bearing here:
@@ -225,18 +299,35 @@ unsafe fn walk_thread(tid: u32, frames: &mut [usize; MAX_FRAMES]) -> usize {
     // hang it exists to diagnose. That window is far wider under Wine, where field reports come
     // from. Everything below works on a COPY of the context, so the thread runs free.
     ResumeThread(h);
+    // The thread runs on while we unwind its old context, so every stack read below can land on
+    // a frame that no longer exists. RtlVirtualUnwind has no fault guard: on 2026-12-01 it read
+    // address 0x78 and took the game down during a normal 5 s career load. Every step is kept
+    // inside the thread's own committed stack, which stays mapped, so the worst case is a wrong
+    // frame or an early stop, never a crash.
+    let bounds = thread_stack_bounds(h);
     CloseHandle(h);
     if !got {
         return 0;
     }
+    let Some((lo, hi)) = bounds else { return 0 };
+    let in_stack = |v: u64| (v as usize) >= lo && (v as usize) < hi.saturating_sub(16);
 
     let ctx = &mut a.0;
     let mut n = 0usize;
-    while n < MAX_FRAMES && ctx.Rip > 0x10000 && ctx.Rsp > 0x10000 {
+    while n < MAX_FRAMES && ctx.Rip > 0x10000 && in_stack(ctx.Rsp) {
         frames[n] = ctx.Rip as usize;
         n += 1;
+        let prev_rsp = ctx.Rsp;
         let mut image_base: u64 = 0;
         let fentry = RtlLookupFunctionEntry(ctx.Rip, &mut image_base, std::ptr::null_mut());
+        if !fentry.is_null() {
+            // A frame-pointer function is unwound from that register, not Rsp - check it too.
+            match frame_register_value(image_base, fentry, ctx) {
+                None => break,
+                Some(Some(v)) if !in_stack(v) => break,
+                _ => {}
+            }
+        }
         if fentry.is_null() {
             // Leaf function: the return address is at Rsp. The thread is running again, so this
             // read can race - fault-guard it and stop cleanly rather than crash the watchdog.
@@ -260,6 +351,10 @@ unsafe fn walk_thread(tid: u32, frames: &mut [usize; MAX_FRAMES]) -> usize {
                 &mut establisher,
                 std::ptr::null_mut(),
             );
+        }
+        // A real unwind only ever moves up the stack; anything else is a stale frame.
+        if ctx.Rsp <= prev_rsp {
+            break;
         }
     }
     n
@@ -363,7 +458,7 @@ unsafe fn dump_thread(label: &str, tid: u32) {
 ///               i.e. the game stopped calling the hook we pump from. Nothing is deadlocked.
 /// Every previous investigation of this hang read one sample of MAIN parked in a message-wait and
 /// argued about which it was. Eight samples over ~1.2s settles it in the log instead.
-unsafe fn probe_liveness(label: &str, tid: u32) {
+unsafe fn probe_liveness(label: &str, tid: u32) -> bool {
     const SAMPLES: usize = 8;
     let mut tops: Vec<usize> = Vec::with_capacity(SAMPLES);
     let mut depths: Vec<usize> = Vec::with_capacity(SAMPLES);
@@ -378,7 +473,7 @@ unsafe fn probe_liveness(label: &str, tid: u32) {
     }
     if tops.is_empty() {
         crate::tools::log(&format!("[watchdog] {label} liveness (tid {tid}): <no samples>"));
-        return;
+        return false;
     }
     let distinct_tops = {
         let mut v = tops.clone();
@@ -394,7 +489,8 @@ unsafe fn probe_liveness(label: &str, tid: u32) {
     };
     // Depth changing is the stronger signal: a spin inside one function keeps the same top frame
     // but a thread doing real work moves up and down the stack.
-    let verdict = if distinct_tops > 1 || distinct_depths > 1 {
+    let running = distinct_tops > 1 || distinct_depths > 1;
+    let verdict = if running {
         "RUNNING (stack moves - the pump is not being called; this is NOT a deadlock)"
     } else {
         "FROZEN (identical stack every sample - genuinely blocked)"
@@ -404,6 +500,7 @@ unsafe fn probe_liveness(label: &str, tid: u32) {
         tops.len()
     ));
     crate::tools::log(&format!("[watchdog] {label} top frame now: {}", describe_addr(tops[tops.len() - 1])));
+    running
 }
 
 /// Dump EVERY thread in the process. The main/render pair kept showing two VICTIMS - render queued
@@ -470,6 +567,9 @@ pub fn spawn_hang_watchdog() {
         let (mut last_main, mut last_frame) = (0usize, 0usize);
         let (mut rep_main, mut rep_frame) = (false, false);
         let mut rep_all = false;
+        // MAIN was still moving when sampled: a long load (a new career's first story took ~5 s
+        // on 2026-12-01), not a hang. Render stalls with it because Present is not called.
+        let mut main_running = false;
         loop {
             // 1 s poll (~2 s to report). The first version polled every 8 s and reported nothing
             // in practice: someone watching a frozen screen kills the game well inside that
@@ -489,7 +589,7 @@ pub fn spawn_hang_watchdog() {
                     unsafe {
                         let tid = MAIN_TID.load(Ordering::Relaxed);
                         dump_thread("MAIN", tid);
-                        probe_liveness("MAIN", tid);
+                        main_running = probe_liveness("MAIN", tid);
                     }
                 }
             } else {
@@ -527,7 +627,11 @@ pub fn spawn_hang_watchdog() {
             // whatever they are queued on is some third thread. Sweep them all, once per episode.
             if rep_main && rep_frame && !rep_all {
                 rep_all = true;
-                unsafe { dump_all_threads() };
+                if main_running {
+                    crate::tools::log("[watchdog] all-threads dump skipped (MAIN is running: a long load, not a hang)");
+                } else {
+                    unsafe { dump_all_threads() };
+                }
             } else if !rep_main && !rep_frame {
                 rep_all = false;
             }
@@ -727,4 +831,52 @@ pub fn install() {
             arm();
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, AtomicU32};
+    use std::sync::Arc;
+
+    fn churn(depth: u32, acc: &mut u64) {
+        let mut buf = [0u8; 64];
+        buf[(depth % 64) as usize] = depth as u8;
+        *acc = acc.wrapping_add(std::hint::black_box(buf)[(depth % 64) as usize] as u64);
+        if depth > 0 {
+            churn(depth - 1, acc);
+        }
+    }
+
+    // The 2026-12-01 crash: unwinding a thread that keeps running. Walk a thread whose stack
+    // grows and shrinks constantly, many times over; it must never fault.
+    #[test]
+    fn walking_a_running_thread_never_faults() {
+        let stop = Arc::new(AtomicBool::new(false));
+        let tid = Arc::new(AtomicU32::new(0));
+        let (s2, t2) = (stop.clone(), tid.clone());
+        let worker = std::thread::spawn(move || {
+            t2.store(unsafe { windows_sys::Win32::System::Threading::GetCurrentThreadId() }, Ordering::SeqCst);
+            let mut acc = 0u64;
+            let mut i = 0u32;
+            while !s2.load(Ordering::Relaxed) {
+                churn(i % 200, &mut acc);
+                i = i.wrapping_add(7);
+            }
+            acc
+        });
+        while tid.load(Ordering::SeqCst) == 0 {
+            std::thread::yield_now();
+        }
+        let mut walked = 0;
+        for _ in 0..5000 {
+            let mut frames = [0usize; MAX_FRAMES];
+            if unsafe { walk_thread(tid.load(Ordering::SeqCst), &mut frames) } > 0 {
+                walked += 1;
+            }
+        }
+        stop.store(true, Ordering::Relaxed);
+        worker.join().unwrap();
+        assert!(walked > 4000, "only {walked} of 5000 walks returned frames");
+    }
 }
