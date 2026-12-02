@@ -929,6 +929,36 @@
    "need_rank": 5
   }
  ],
+ "101602": [
+  {
+   "skill_id": 200172,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 202472,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 202482,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200742,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 202471,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 202192,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 202481,
+   "need_rank": 5
+  }
+ ],
  "101701": [
   {
    "skill_id": 200332,
@@ -1529,6 +1559,36 @@
    "need_rank": 5
   }
  ],
+ "102702": [
+  {
+   "skill_id": 202172,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201342,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200292,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201112,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 201341,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 201322,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 202171,
+   "need_rank": 5
+  }
+ ],
  "102801": [
   {
    "skill_id": 200212,
@@ -1676,6 +1736,36 @@
   },
   {
    "skill_id": 202131,
+   "need_rank": 5
+  }
+ ],
+ "103102": [
+  {
+   "skill_id": 201601,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200432,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201252,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201522,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 200431,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 201082,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 201253,
    "need_rank": 5
   }
  ],
@@ -2159,6 +2249,36 @@
    "need_rank": 5
   }
  ],
+ "104301": [
+  {
+   "skill_id": 202343,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200162,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 202282,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201052,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 202281,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 201072,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 202341,
+   "need_rank": 5
+  }
+ ],
  "104401": [
   {
    "skill_id": 200781,
@@ -2306,6 +2426,36 @@
   },
   {
    "skill_id": 202311,
+   "need_rank": 5
+  }
+ ],
+ "104701": [
+  {
+   "skill_id": 200192,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200572,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201112,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201322,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 200571,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 201172,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 201113,
    "need_rank": 5
   }
  ],
@@ -2609,6 +2759,36 @@
    "need_rank": 5
   }
  ],
+ "105701": [
+  {
+   "skill_id": 201142,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 202522,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200642,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200232,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 202521,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 201591,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 200641,
+   "need_rank": 5
+  }
+ ],
  "105801": [
   {
    "skill_id": 200472,
@@ -2909,6 +3089,66 @@
    "need_rank": 5
   }
  ],
+ "106501": [
+  {
+   "skill_id": 202502,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200302,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201052,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201032,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 201051,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 201651,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 202501,
+   "need_rank": 5
+  }
+ ],
+ "106601": [
+  {
+   "skill_id": 202392,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201282,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200532,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201252,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 202391,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 200432,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 200531,
+   "need_rank": 5
+  }
+ ],
  "106701": [
   {
    "skill_id": 200012,
@@ -2939,6 +3179,36 @@
    "need_rank": 5
   }
  ],
+ "106702": [
+  {
+   "skill_id": 202422,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201222,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 202122,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201382,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 202421,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 202452,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 201221,
+   "need_rank": 5
+  }
+ ],
  "106801": [
   {
    "skill_id": 200432,
@@ -2966,6 +3236,36 @@
   },
   {
    "skill_id": 201173,
+   "need_rank": 5
+  }
+ ],
+ "106802": [
+  {
+   "skill_id": 201262,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200532,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200542,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200712,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 200541,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 201601,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 200531,
    "need_rank": 5
   }
  ],
@@ -3176,6 +3476,36 @@
   },
   {
    "skill_id": 202331,
+   "need_rank": 5
+  }
+ ],
+ "109901": [
+  {
+   "skill_id": 202202,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201672,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 200562,
+   "need_rank": 0
+  },
+  {
+   "skill_id": 201332,
+   "need_rank": 2
+  },
+  {
+   "skill_id": 200561,
+   "need_rank": 3
+  },
+  {
+   "skill_id": 200861,
+   "need_rank": 4
+  },
+  {
+   "skill_id": 201671,
    "need_rank": 5
   }
  ],

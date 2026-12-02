@@ -152,6 +152,15 @@
    "grade": 240
   }
  ],
+ "1066": [
+  {
+   "id": 10661,
+   "group_rate": 1,
+   "rarity": 3,
+   "cost": 0,
+   "grade": 240
+  }
+ ],
  "10001": [
   {
    "id": 100011,
@@ -530,6 +539,15 @@
    "grade": 340
   }
  ],
+ "10043": [
+  {
+   "id": 100431,
+   "group_rate": 1,
+   "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
  "10044": [
   {
    "id": 100441,
@@ -551,6 +569,15 @@
  "10046": [
   {
    "id": 100461,
+   "group_rate": 1,
+   "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
+ "10047": [
+  {
+   "id": 100471,
    "group_rate": 1,
    "rarity": 5,
    "cost": 0,
@@ -620,6 +647,15 @@
    "grade": 340
   }
  ],
+ "10057": [
+  {
+   "id": 100571,
+   "group_rate": 1,
+   "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
  "10058": [
   {
    "id": 100581,
@@ -670,6 +706,24 @@
    "id": 100641,
    "group_rate": 1,
    "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
+ "10065": [
+  {
+   "id": 100651,
+   "group_rate": 1,
+   "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
+ "10066": [
+  {
+   "id": 100661,
+   "group_rate": 1,
+   "rarity": 4,
    "cost": 0,
    "grade": 340
   }
@@ -890,6 +944,15 @@
    "grade": 340
   }
  ],
+ "11016": [
+  {
+   "id": 110161,
+   "group_rate": 1,
+   "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
  "11017": [
   {
    "id": 110171,
@@ -971,9 +1034,27 @@
    "grade": 340
   }
  ],
+ "11027": [
+  {
+   "id": 110271,
+   "group_rate": 1,
+   "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
  "11030": [
   {
    "id": 110301,
+   "group_rate": 1,
+   "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
+ "11031": [
+  {
+   "id": 110311,
    "group_rate": 1,
    "rarity": 5,
    "cost": 0,
@@ -1100,6 +1181,24 @@
  "11061": [
   {
    "id": 110611,
+   "group_rate": 1,
+   "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
+ "11067": [
+  {
+   "id": 110671,
+   "group_rate": 1,
+   "rarity": 5,
+   "cost": 0,
+   "grade": 340
+  }
+ ],
+ "11068": [
+  {
+   "id": 110681,
    "group_rate": 1,
    "rarity": 5,
    "cost": 0,
@@ -3213,6 +3312,13 @@
    "rarity": 1,
    "cost": 140,
    "grade": 262
+  },
+  {
+   "id": 201253,
+   "group_rate": 3,
+   "rarity": 2,
+   "cost": 150,
+   "grade": 508
   }
  ],
  "20126": [
@@ -3437,6 +3543,13 @@
    "rarity": 1,
    "cost": 140,
    "grade": 262
+  },
+  {
+   "id": 201393,
+   "group_rate": 3,
+   "rarity": 2,
+   "cost": 150,
+   "grade": 508
   }
  ],
  "20140": [
@@ -4176,6 +4289,13 @@
    "rarity": 1,
    "cost": 170,
    "grade": 217
+  },
+  {
+   "id": 202171,
+   "group_rate": 2,
+   "rarity": 2,
+   "cost": 170,
+   "grade": 508
   }
  ],
  "20218": [
@@ -4730,6 +4850,22 @@
    "grade": 508
   }
  ],
+ "20249": [
+  {
+   "id": 202492,
+   "group_rate": 1,
+   "rarity": 1,
+   "cost": 180,
+   "grade": 217
+  },
+  {
+   "id": 202491,
+   "group_rate": 2,
+   "rarity": 2,
+   "cost": 180,
+   "grade": 508
+  }
+ ],
  "20250": [
   {
    "id": 202502,
@@ -4744,6 +4880,63 @@
    "rarity": 2,
    "cost": 180,
    "grade": 508
+  }
+ ],
+ "20251": [
+  {
+   "id": 202511,
+   "group_rate": -1,
+   "rarity": 1,
+   "cost": 0,
+   "grade": -174
+  }
+ ],
+ "20252": [
+  {
+   "id": 202522,
+   "group_rate": 1,
+   "rarity": 1,
+   "cost": 180,
+   "grade": 217
+  },
+  {
+   "id": 202521,
+   "group_rate": 2,
+   "rarity": 2,
+   "cost": 180,
+   "grade": 508
+  }
+ ],
+ "20253": [
+  {
+   "id": 202532,
+   "group_rate": 1,
+   "rarity": 1,
+   "cost": 180,
+   "grade": 217
+  },
+  {
+   "id": 202531,
+   "group_rate": 2,
+   "rarity": 2,
+   "cost": 180,
+   "grade": 508
+  }
+ ],
+ "20255": [
+  {
+   "id": 202552,
+   "group_rate": 1,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 263
+  },
+  {
+   "id": 202551,
+   "group_rate": 2,
+   "rarity": 2,
+   "cost": 200,
+   "grade": 633
   }
  ],
  "21001": [
@@ -4926,6 +5119,54 @@
    "rarity": 1,
    "cost": 150,
    "grade": 174
+  }
+ ],
+ "21026": [
+  {
+   "id": 210262,
+   "group_rate": 1,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 263
+  },
+  {
+   "id": 210261,
+   "group_rate": 2,
+   "rarity": 2,
+   "cost": 200,
+   "grade": 633
+  }
+ ],
+ "21027": [
+  {
+   "id": 210272,
+   "group_rate": 1,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 263
+  },
+  {
+   "id": 210271,
+   "group_rate": 2,
+   "rarity": 2,
+   "cost": 200,
+   "grade": 633
+  }
+ ],
+ "21028": [
+  {
+   "id": 210282,
+   "group_rate": 1,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 263
+  },
+  {
+   "id": 210281,
+   "group_rate": 2,
+   "rarity": 2,
+   "cost": 200,
+   "grade": 633
   }
  ],
  "30001": [
@@ -5432,6 +5673,15 @@
    "grade": 180
   }
  ],
+ "90043": [
+  {
+   "id": 900431,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
  "90044": [
   {
    "id": 900441,
@@ -5453,6 +5703,15 @@
  "90046": [
   {
    "id": 900461,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
+ "90047": [
+  {
+   "id": 900471,
    "group_rate": 2,
    "rarity": 1,
    "cost": 200,
@@ -5522,6 +5781,15 @@
    "grade": 180
   }
  ],
+ "90057": [
+  {
+   "id": 900571,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
  "90058": [
   {
    "id": 900581,
@@ -5570,6 +5838,24 @@
  "90064": [
   {
    "id": 900641,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
+ "90065": [
+  {
+   "id": 900651,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
+ "90066": [
+  {
+   "id": 900661,
    "group_rate": 2,
    "rarity": 1,
    "cost": 200,
@@ -5651,6 +5937,15 @@
  "90098": [
   {
    "id": 900981,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
+ "90099": [
+  {
+   "id": 900991,
    "group_rate": 2,
    "rarity": 1,
    "cost": 200,
@@ -5783,6 +6078,15 @@
    "grade": 180
   }
  ],
+ "91016": [
+  {
+   "id": 910161,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
  "91017": [
   {
    "id": 910171,
@@ -5864,9 +6168,27 @@
    "grade": 180
   }
  ],
+ "91027": [
+  {
+   "id": 910271,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
  "91030": [
   {
    "id": 910301,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
+ "91031": [
+  {
+   "id": 910311,
    "group_rate": 2,
    "rarity": 1,
    "cost": 200,
@@ -5999,6 +6321,24 @@
    "grade": 180
   }
  ],
+ "91067": [
+  {
+   "id": 910671,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
+ "91068": [
+  {
+   "id": 910681,
+   "group_rate": 2,
+   "rarity": 1,
+   "cost": 200,
+   "grade": 180
+  }
+ ],
  "92001": [
   {
    "id": 920011,
@@ -6027,6 +6367,13 @@
   },
   {
    "id": 1000012,
+   "group_rate": 1,
+   "rarity": 1,
+   "cost": 0,
+   "grade": 0
+  },
+  {
+   "id": 1000013,
    "group_rate": 1,
    "rarity": 1,
    "cost": 0,
@@ -6085,6 +6432,2130 @@
    "rarity": 1,
    "cost": 0,
    "grade": 508
+  }
+ ],
+ "10010111": [
+  {
+   "id": 100101111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10010121": [
+  {
+   "id": 100101211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10010211": [
+  {
+   "id": 100102111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10010221": [
+  {
+   "id": 100102211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10010311": [
+  {
+   "id": 100103111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10010321": [
+  {
+   "id": 100103211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10020111": [
+  {
+   "id": 100201111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10020121": [
+  {
+   "id": 100201211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10030111": [
+  {
+   "id": 100301111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10030121": [
+  {
+   "id": 100301211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10030211": [
+  {
+   "id": 100302111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10030221": [
+  {
+   "id": 100302211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10040111": [
+  {
+   "id": 100401111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10040121": [
+  {
+   "id": 100401211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10040211": [
+  {
+   "id": 100402111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10040221": [
+  {
+   "id": 100402211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10050111": [
+  {
+   "id": 100501111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10050121": [
+  {
+   "id": 100501211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10050211": [
+  {
+   "id": 100502111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10050221": [
+  {
+   "id": 100502211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10060111": [
+  {
+   "id": 100601111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10060121": [
+  {
+   "id": 100601211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10060211": [
+  {
+   "id": 100602111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10060221": [
+  {
+   "id": 100602211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10070111": [
+  {
+   "id": 100701111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10070121": [
+  {
+   "id": 100701211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10070211": [
+  {
+   "id": 100702111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10070221": [
+  {
+   "id": 100702211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10080111": [
+  {
+   "id": 100801111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10080121": [
+  {
+   "id": 100801211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10080211": [
+  {
+   "id": 100802111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10080221": [
+  {
+   "id": 100802211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10090111": [
+  {
+   "id": 100901111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10090121": [
+  {
+   "id": 100901211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10090211": [
+  {
+   "id": 100902111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10090221": [
+  {
+   "id": 100902211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10100111": [
+  {
+   "id": 101001111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10100121": [
+  {
+   "id": 101001211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10100211": [
+  {
+   "id": 101002111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10100221": [
+  {
+   "id": 101002211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10110111": [
+  {
+   "id": 101101111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10110121": [
+  {
+   "id": 101101211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10110211": [
+  {
+   "id": 101102111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10110221": [
+  {
+   "id": 101102211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10120111": [
+  {
+   "id": 101201111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10120121": [
+  {
+   "id": 101201211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10130111": [
+  {
+   "id": 101301111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10130121": [
+  {
+   "id": 101301211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10130211": [
+  {
+   "id": 101302111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10130221": [
+  {
+   "id": 101302211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10130311": [
+  {
+   "id": 101303111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10130321": [
+  {
+   "id": 101303211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10140111": [
+  {
+   "id": 101401111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10140121": [
+  {
+   "id": 101401211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10140211": [
+  {
+   "id": 101402111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10140221": [
+  {
+   "id": 101402211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10150111": [
+  {
+   "id": 101501111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10150121": [
+  {
+   "id": 101501211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10150211": [
+  {
+   "id": 101502111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10150221": [
+  {
+   "id": 101502211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10160111": [
+  {
+   "id": 101601111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10160121": [
+  {
+   "id": 101601211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10160211": [
+  {
+   "id": 101602111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10160221": [
+  {
+   "id": 101602211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10170111": [
+  {
+   "id": 101701111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10170121": [
+  {
+   "id": 101701211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10170211": [
+  {
+   "id": 101702111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10170221": [
+  {
+   "id": 101702211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 508
+  }
+ ],
+ "10180111": [
+  {
+   "id": 101801111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10180121": [
+  {
+   "id": 101801211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10180211": [
+  {
+   "id": 101802111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10180221": [
+  {
+   "id": 101802211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10190111": [
+  {
+   "id": 101901111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10190121": [
+  {
+   "id": 101901211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10190211": [
+  {
+   "id": 101902111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10190221": [
+  {
+   "id": 101902211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10200111": [
+  {
+   "id": 102001111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10200121": [
+  {
+   "id": 102001211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10200211": [
+  {
+   "id": 102002111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10200221": [
+  {
+   "id": 102002211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10210111": [
+  {
+   "id": 102101111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10210121": [
+  {
+   "id": 102101211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10210211": [
+  {
+   "id": 102102111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10210221": [
+  {
+   "id": 102102211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10220111": [
+  {
+   "id": 102201111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10220121": [
+  {
+   "id": 102201211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10220211": [
+  {
+   "id": 102202111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10220221": [
+  {
+   "id": 102202211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10230111": [
+  {
+   "id": 102301111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10230121": [
+  {
+   "id": 102301211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10230211": [
+  {
+   "id": 102302111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10230221": [
+  {
+   "id": 102302211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10240111": [
+  {
+   "id": 102401111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10240121": [
+  {
+   "id": 102401211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10240211": [
+  {
+   "id": 102402111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10240221": [
+  {
+   "id": 102402211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10250111": [
+  {
+   "id": 102501111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10250121": [
+  {
+   "id": 102501211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 508
+  }
+ ],
+ "10260111": [
+  {
+   "id": 102601111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10260121": [
+  {
+   "id": 102601211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10260211": [
+  {
+   "id": 102602111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10260221": [
+  {
+   "id": 102602211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10270111": [
+  {
+   "id": 102701111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10270121": [
+  {
+   "id": 102701211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10270211": [
+  {
+   "id": 102702111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10270221": [
+  {
+   "id": 102702211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10280111": [
+  {
+   "id": 102801111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10280121": [
+  {
+   "id": 102801211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10290111": [
+  {
+   "id": 102901111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10290121": [
+  {
+   "id": 102901211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10300111": [
+  {
+   "id": 103001111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10300121": [
+  {
+   "id": 103001211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10300211": [
+  {
+   "id": 103002111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10300221": [
+  {
+   "id": 103002211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10310111": [
+  {
+   "id": 103101111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10310121": [
+  {
+   "id": 103101211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10310211": [
+  {
+   "id": 103102111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10310221": [
+  {
+   "id": 103102211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10320111": [
+  {
+   "id": 103201111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10320121": [
+  {
+   "id": 103201211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10330111": [
+  {
+   "id": 103301111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10330121": [
+  {
+   "id": 103301211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10340111": [
+  {
+   "id": 103401111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10340121": [
+  {
+   "id": 103401211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10340211": [
+  {
+   "id": 103402111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10340221": [
+  {
+   "id": 103402211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10350111": [
+  {
+   "id": 103501111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10350121": [
+  {
+   "id": 103501211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10350211": [
+  {
+   "id": 103502111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10350221": [
+  {
+   "id": 103502211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10360111": [
+  {
+   "id": 103601111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10360121": [
+  {
+   "id": 103601211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10370111": [
+  {
+   "id": 103701111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10370121": [
+  {
+   "id": 103701211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10370211": [
+  {
+   "id": 103702111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10370221": [
+  {
+   "id": 103702211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10380111": [
+  {
+   "id": 103801111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10380121": [
+  {
+   "id": 103801211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10380211": [
+  {
+   "id": 103802111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10380221": [
+  {
+   "id": 103802211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10390111": [
+  {
+   "id": 103901111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10390121": [
+  {
+   "id": 103901211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10400111": [
+  {
+   "id": 104001111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10400121": [
+  {
+   "id": 104001211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10400211": [
+  {
+   "id": 104002111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10400221": [
+  {
+   "id": 104002211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10410111": [
+  {
+   "id": 104101111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10410121": [
+  {
+   "id": 104101211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10420111": [
+  {
+   "id": 104201111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10420121": [
+  {
+   "id": 104201211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10430111": [
+  {
+   "id": 104301111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10430121": [
+  {
+   "id": 104301211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 508
+  }
+ ],
+ "10440111": [
+  {
+   "id": 104401111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10440121": [
+  {
+   "id": 104401211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10450111": [
+  {
+   "id": 104501111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10450121": [
+  {
+   "id": 104501211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10450211": [
+  {
+   "id": 104502111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10450221": [
+  {
+   "id": 104502211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10460111": [
+  {
+   "id": 104601111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10460121": [
+  {
+   "id": 104601211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10460211": [
+  {
+   "id": 104602111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10460221": [
+  {
+   "id": 104602211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10470111": [
+  {
+   "id": 104701111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10470121": [
+  {
+   "id": 104701211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10480111": [
+  {
+   "id": 104801111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10480121": [
+  {
+   "id": 104801211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10490111": [
+  {
+   "id": 104901111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10490121": [
+  {
+   "id": 104901211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10500111": [
+  {
+   "id": 105001111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10500121": [
+  {
+   "id": 105001211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10500211": [
+  {
+   "id": 105002111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10500221": [
+  {
+   "id": 105002211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10510111": [
+  {
+   "id": 105101111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10510121": [
+  {
+   "id": 105101211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10520111": [
+  {
+   "id": 105201111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10520121": [
+  {
+   "id": 105201211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10520211": [
+  {
+   "id": 105202111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10520221": [
+  {
+   "id": 105202211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10530111": [
+  {
+   "id": 105301111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10530121": [
+  {
+   "id": 105301211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10560111": [
+  {
+   "id": 105601111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10560121": [
+  {
+   "id": 105601211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10560211": [
+  {
+   "id": 105602111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10560221": [
+  {
+   "id": 105602211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10570111": [
+  {
+   "id": 105701111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10570121": [
+  {
+   "id": 105701211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10580111": [
+  {
+   "id": 105801111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10580121": [
+  {
+   "id": 105801211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10580211": [
+  {
+   "id": 105802111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10580221": [
+  {
+   "id": 105802211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10590111": [
+  {
+   "id": 105901111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10590121": [
+  {
+   "id": 105901211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 508
+  }
+ ],
+ "10590211": [
+  {
+   "id": 105902111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10590221": [
+  {
+   "id": 105902211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10600111": [
+  {
+   "id": 106001111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10600121": [
+  {
+   "id": 106001211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10600211": [
+  {
+   "id": 106002111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10600221": [
+  {
+   "id": 106002211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 461
+  }
+ ],
+ "10610111": [
+  {
+   "id": 106101111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10610121": [
+  {
+   "id": 106101211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10610211": [
+  {
+   "id": 106102111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10610221": [
+  {
+   "id": 106102211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 508
+  }
+ ],
+ "10620111": [
+  {
+   "id": 106201111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10620121": [
+  {
+   "id": 106201211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10640111": [
+  {
+   "id": 106401111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10640121": [
+  {
+   "id": 106401211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10650111": [
+  {
+   "id": 106501111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10650121": [
+  {
+   "id": 106501211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10660111": [
+  {
+   "id": 106601111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10660121": [
+  {
+   "id": 106601211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10670111": [
+  {
+   "id": 106701111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10670121": [
+  {
+   "id": 106701211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 508
+  }
+ ],
+ "10670211": [
+  {
+   "id": 106702111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10670221": [
+  {
+   "id": 106702211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 508
+  }
+ ],
+ "10680111": [
+  {
+   "id": 106801111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10680121": [
+  {
+   "id": 106801211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10680211": [
+  {
+   "id": 106802111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10680221": [
+  {
+   "id": 106802211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10690111": [
+  {
+   "id": 106901111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10690121": [
+  {
+   "id": 106901211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 508
+  }
+ ],
+ "10710111": [
+  {
+   "id": 107101111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10710121": [
+  {
+   "id": 107101211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10720111": [
+  {
+   "id": 107201111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10720121": [
+  {
+   "id": 107201211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10740111": [
+  {
+   "id": 107401111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10740121": [
+  {
+   "id": 107401211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10780111": [
+  {
+   "id": 107801111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10780121": [
+  {
+   "id": 107801211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10870111": [
+  {
+   "id": 108701111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "10870121": [
+  {
+   "id": 108701211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10980111": [
+  {
+   "id": 109801111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10980121": [
+  {
+   "id": 109801211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 508
+  }
+ ],
+ "10990111": [
+  {
+   "id": 109901111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "10990121": [
+  {
+   "id": 109901211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
+  }
+ ],
+ "11000111": [
+  {
+   "id": 110001111,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 394
+  }
+ ],
+ "11000121": [
+  {
+   "id": 110001211,
+   "group_rate": 1,
+   "rarity": 6,
+   "cost": 0,
+   "grade": 633
   }
  ]
 }
