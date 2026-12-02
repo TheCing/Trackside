@@ -1332,14 +1332,14 @@ impl HeavenOverlay {
                     ui.text_colored(TEXT, label);
                     ui.set_window_font_scale(s);
                     // Thin accent underline, matched to the wordmark width — a clean divider.
-                    let uw = tw.min(sbw - 24.0);
+                    let uw = tw.min(sbw - 24.0 * s);
                     let ux = p0[0] + (sbw - uw) * 0.5;
-                    let uy = p0[1] + top + line_h + 5.0;
+                    let uy = p0[1] + top + line_h + 5.0 * s;
                     ui.get_window_draw_list()
                         .add_line([ux, uy], [ux + uw, uy], crate::theme::accent_a(0.55))
                         .thickness(1.5)
                         .build();
-                    ui.set_cursor_pos([10.0, top + line_h + 16.0 * s]);
+                    ui.set_cursor_pos([10.0 * s, top + line_h + 16.0 * s]);
                 }
                 {
                     // The selected/hover backgrounds are drawn by hand (animated), so the
@@ -1347,33 +1347,39 @@ impl HeavenOverlay {
                     let _hs = ui.push_style_color(StyleColor::Header, [0.0, 0.0, 0.0, 0.0]);
                     let _hh = ui.push_style_color(StyleColor::HeaderHovered, [0.0, 0.0, 0.0, 0.0]);
                     let _ha = ui.push_style_color(StyleColor::HeaderActive, [0.0, 0.0, 0.0, 0.0]);
-                    let _fr = ui.push_style_var(StyleVar::FrameRounding(8.0));
+                    let _fr = ui.push_style_var(StyleVar::FrameRounding(8.0 * s));
                     let nav_y0 = ui.cursor_pos()[1];
                     // Distribute the items evenly down the available space (above the silhouette)
                     // so the column looks ordered, with larger icons and clear separation —
                     // instead of small icons bunched at the top with empty bar below.
                     let n_items = tabs.len() as f32;
-                    let bottom_limit = wsz[1] - 34.0; // reserve only the footer line
-                    let nav_avail = (bottom_limit - nav_y0).max(n_items * 46.0);
+                    let bottom_limit = wsz[1] - 34.0 * s; // reserve only the footer line
+                    let nav_avail = (bottom_limit - nav_y0).max(n_items * 46.0 * s);
                     let nav_pitch = (nav_avail / n_items).clamp(46.0 * s, 56.0 * s);
                     let nav_half = nav_pitch * 0.5;
-                    let icon_sz = 42.0_f32 * s;
+                    // Every sidebar length is a multiple of `s` (the zoom the text uses), so the
+                    // icon plate, tab and label keep their proportions at any menu size. The plate
+                    // is capped to the tab's height minus a 2*s margin: on a short menu the pitch
+                    // bottoms out and the full 46*s plate stuck out of a 40*s tab.
+                    let tab_h = nav_pitch - 6.0 * s;
+                    let bh = (21.0 * s + 2.0 * s).min((tab_h - 4.0 * s) * 0.5); // plate half-size
+                    let icon_k = bh / (23.0 * s); // glyph shrinks with the plate
                     // Animated active background + a soft accent bar that slide toward the
                     // selected row (~160 ms). Drawn BEFORE the rows so content sits on top.
                     let active_y = anim_step("nav_bar_y", nav_y0 + (*tab as f32) * nav_pitch, 12.0);
                     {
                         let dl = ui.get_window_draw_list();
                         dl.add_rect(
-                            [p0[0] + 8.0, p0[1] + active_y + 3.0],
-                            [p0[0] + sbw - 8.0, p0[1] + active_y + nav_pitch - 3.0],
+                            [p0[0] + 8.0 * s, p0[1] + active_y + 3.0 * s],
+                            [p0[0] + sbw - 8.0 * s, p0[1] + active_y + nav_pitch - 3.0 * s],
                             sel_bg(),
                         )
                         .filled(true)
-                        .rounding(10.0)
+                        .rounding(10.0 * s)
                         .build();
                         dl.add_rect_filled_multicolor(
-                            [p0[0] + 4.0, p0[1] + active_y + nav_half - 14.0],
-                            [p0[0] + 8.5, p0[1] + active_y + nav_half + 14.0],
+                            [p0[0] + 4.0 * s, p0[1] + active_y + nav_half - 14.0 * s],
+                            [p0[0] + 8.5 * s, p0[1] + active_y + nav_half + 14.0 * s],
                             accent_hi(),
                             accent_hi(),
                             accent(),
@@ -1385,11 +1391,11 @@ impl HeavenOverlay {
                         let sel = *tab == i;
                         // Empty selectable = the clickable pill background (taller row so the
                         // larger crystal icons breathe).
-                        ui.set_cursor_pos([10.0, cy]);
+                        ui.set_cursor_pos([10.0 * s, cy]);
                         if ui
                             .selectable_config(format!("##nav{i}"))
                             .selected(sel)
-                            .size([sbw - 20.0, nav_pitch - 6.0])
+                            .size([sbw - 20.0 * s, tab_h])
                             .build()
                         {
                             *tab = i;
@@ -1400,24 +1406,23 @@ impl HeavenOverlay {
                         if hv > 0.001 && !sel {
                             ui.get_window_draw_list()
                                 .add_rect(
-                                    [p0[0] + 8.0, p0[1] + cy + 3.0],
-                                    [p0[0] + sbw - 8.0, p0[1] + cy + nav_pitch - 3.0],
+                                    [p0[0] + 8.0 * s, p0[1] + cy + 3.0 * s],
+                                    [p0[0] + sbw - 8.0 * s, p0[1] + cy + nav_pitch - 3.0 * s],
                                     crate::theme::accent_a(0.10 * hv),
                                 )
                                 .filled(true)
-                                .rounding(9.0)
+                                .rounding(9.0 * s)
                                 .build();
                         }
                         // States: NORMAL · HOVER (+brightness) · ACTIVE (accent). Label eases
                         // dim → accent on hover. Flat: a solid badge plate, no glow halo.
                         let nav_dim = [0.66, 0.72, 0.72, 1.0];
                         let col = if sel { TEXT } else { lerp_col(nav_dim, accent_hi(), hv) };
-                        let icc = [p0[0] + 35.0, p0[1] + cy + nav_half]; // icon centre
+                        let icc = [p0[0] + 35.0 * s, p0[1] + cy + nav_half]; // icon centre
                         // Clean monochrome glyph icons (Segoe MDL2) on a flat teal badge plate —
                         // bright teal when selected (dark glyph on top), faint otherwise. No glow.
                         {
                             let dl = ui.get_window_draw_list();
-                            let bh = icon_sz * 0.5 + 2.0;
                             let badge = if sel {
                                 crate::theme::accent_a(0.92)
                             } else {
@@ -1425,14 +1430,14 @@ impl HeavenOverlay {
                             };
                             dl.add_rect([icc[0] - bh, icc[1] - bh], [icc[0] + bh, icc[1] + bh], badge)
                                 .filled(true)
-                                .rounding(11.0)
+                                .rounding(11.0 * s)
                                 .build();
                         }
                         if let Some(f) = icon_font {
                             let _t = ui.push_font(f);
                             // Scale the 16px MDL2 glyph up to fill the badge, then centre it
                             // (on top of the menu-wide display scale `s`, restored after).
-                            ui.set_window_font_scale(1.6 * s);
+                            ui.set_window_font_scale(1.6 * s * icon_k);
                             let glyph = cat_icon(name);
                             let gs = ui.calc_text_size(glyph);
                             let gcol = if sel {
@@ -1451,16 +1456,16 @@ impl HeavenOverlay {
                         } else {
                             ui.text_colored(col, name);
                         }
-                        ui.set_cursor_pos([10.0, cy + nav_pitch]);
+                        ui.set_cursor_pos([10.0 * s, cy + nav_pitch]);
                     }
                 }
 
                 // Discreet footer pinned to the very bottom of the sidebar.
                 {
                     let ft = concat!("v", env!("CARGO_PKG_VERSION"), "   \u{00b7}   TheCing");
-                    let fw = ui.calc_text_size(ft)[0];
+                    let [fw, fh] = ui.calc_text_size(ft);
                     ui.get_window_draw_list().add_text(
-                        [p0[0] + (sbw - fw) * 0.5, p0[1] + wsz[1] - 19.0],
+                        [p0[0] + (sbw - fw) * 0.5, p0[1] + wsz[1] - fh - 2.0 * s],
                         [0.50, 0.44, 0.62, 0.85],
                         ft,
                     );
@@ -1470,7 +1475,7 @@ impl HeavenOverlay {
                 {
                     let lx = p0[0] + sbw;
                     let dl = ui.get_window_draw_list();
-                    dl.add_line([lx, p0[1] + 16.0], [lx, p0[1] + wsz[1] - 16.0], crate::theme::accent_a(0.22))
+                    dl.add_line([lx, p0[1] + 16.0 * s], [lx, p0[1] + wsz[1] - 16.0 * s], crate::theme::accent_a(0.22))
                         .thickness(1.0)
                         .build();
                 }
@@ -1478,24 +1483,25 @@ impl HeavenOverlay {
                 ui.next_column();
 
                 // ── content column ──
-                let content_w = wsz[0] - sbw - 24.0;
+                let content_w = wsz[0] - sbw - 24.0 * s;
 
                 // Header: a flat strip (matte fill + thin teal border) with the wordmark on the
                 // left and live FPS / speed / skip metrics on the right (numbers in Orbitron).
                 {
                     let sp = ui.cursor_screen_pos();
-                    let bh = 34.0;
+                    // All header lengths are multiples of `s`, like the text drawn in them.
+                    let bh = 34.0 * s;
                     let mx = [sp[0] + content_w, sp[1] + bh];
                     {
                         let dl = ui.get_window_draw_list();
-                        dl.add_rect(sp, mx, [0.100, 0.116, 0.118, 0.94]).filled(true).rounding(9.0).build();
-                        dl.add_rect(sp, mx, crate::theme::accent_a(0.28)).rounding(9.0).thickness(1.2).build();
-                        dl.add_circle([sp[0] + 17.0, sp[1] + bh * 0.5], 4.0, GOOD).filled(true).build();
+                        dl.add_rect(sp, mx, [0.100, 0.116, 0.118, 0.94]).filled(true).rounding(9.0 * s).build();
+                        dl.add_rect(sp, mx, crate::theme::accent_a(0.28)).rounding(9.0 * s).thickness(1.2).build();
+                        dl.add_circle([sp[0] + 17.0 * s, sp[1] + bh * 0.5], 4.0 * s, GOOD).filled(true).build();
                     }
                     // Wordmark (Cinzel) + version.
                     let tf = TITLE_FONT.with(|c| c.get());
-                    let hx = sp[0] + 30.0;
-                    let hy = sp[1] + bh * 0.5 - 9.0;
+                    let hx = sp[0] + 30.0 * s;
+                    let hy = sp[1] + bh * 0.5 - 9.0 * s;
                     let hw = if let Some(f) = tf {
                         let _t = ui.push_font(f);
                         ui.get_window_draw_list().add_text([hx, hy], TEXT, "TRACKSIDE");
@@ -1505,14 +1511,14 @@ impl HeavenOverlay {
                         ui.calc_text_size("TRACKSIDE")[0]
                     };
                     ui.get_window_draw_list().add_text(
-                        [hx + hw + 8.0, sp[1] + bh * 0.5 - 7.0],
+                        [hx + hw + 8.0 * s, sp[1] + bh * 0.5 - 7.0 * s],
                         DIM,
                         concat!("v", env!("CARGO_PKG_VERSION")),
                     );
                     // Right edge of the wordmark+version — chips that would cross it are dropped
                     // (narrow window / large UI scale) so they never overlap the title.
                     let ver_w = ui.calc_text_size(concat!("v", env!("CARGO_PKG_VERSION")))[0];
-                    let word_right = hx + hw + 8.0 + ver_w + 10.0;
+                    let word_right = hx + hw + 8.0 * s + ver_w + 10.0 * s;
                     // Right-aligned metric chips: dark crystal pills with a subtle border, an
                     // Inter label + Orbitron value, and a faint glow when the value is "active".
                     let skip_on = crate::skip::is_event_enabled()
@@ -1525,7 +1531,7 @@ impl HeavenOverlay {
                         ("SPEED", format!("{:.1}x", *ui_tempo_val), (*ui_tempo_val - 1.0).abs() >= 0.05),
                         ("SKIP", (if skip_on { "ON" } else { "OFF" }).to_string(), skip_on),
                     ];
-                    let (cpad, lbl_gap, gap, chip_h) = (9.0_f32, 6.0_f32, 7.0_f32, 22.0_f32);
+                    let (cpad, lbl_gap, gap, chip_h) = (9.0 * s, 6.0 * s, 7.0 * s, 22.0 * s);
                     let chip_y = sp[1] + (bh - chip_h) * 0.5;
                     let val_w = |s: &str| -> f32 {
                         if let Some(f) = vf {
@@ -1535,7 +1541,7 @@ impl HeavenOverlay {
                         ui.calc_text_size(s)[0]
                     };
                     let dl = ui.get_window_draw_list();
-                    let mut rx = mx[0] - 12.0;
+                    let mut rx = mx[0] - 12.0 * s;
                     for (lbl, vv, act) in chips.iter().rev() {
                         let lw = ui.calc_text_size(lbl)[0];
                         let vw = val_w(vv);
@@ -1548,27 +1554,27 @@ impl HeavenOverlay {
                         }
                         if *act {
                             dl.add_rect(
-                                [cx0 - 2.0, chip_y - 2.0],
-                                [cx1 + 2.0, chip_y + chip_h + 2.0],
+                                [cx0 - 2.0 * s, chip_y - 2.0 * s],
+                                [cx1 + 2.0 * s, chip_y + chip_h + 2.0 * s],
                                 [0.45, 0.85, 0.62, 0.12],
                             )
                             .filled(true)
-                            .rounding(8.0)
+                            .rounding(8.0 * s)
                             .build();
                         }
                         dl.add_rect([cx0, chip_y], [cx1, chip_y + chip_h], [0.11, 0.105, 0.150, 0.62])
                             .filled(true)
-                            .rounding(7.0)
+                            .rounding(7.0 * s)
                             .build();
                         dl.add_rect(
                             [cx0, chip_y],
                             [cx1, chip_y + chip_h],
                             [0.60, 0.56, 0.82, if *act { 0.40 } else { 0.20 }],
                         )
-                        .rounding(7.0)
+                        .rounding(7.0 * s)
                         .thickness(1.0)
                         .build();
-                        let ly = chip_y + chip_h * 0.5 - 7.0;
+                        let ly = chip_y + chip_h * 0.5 - 7.0 * s;
                         dl.add_text([cx0 + cpad, ly], DIM, lbl);
                         let vcol = if *act { GOOD } else { TEXT };
                         if let Some(f) = vf {
@@ -1580,7 +1586,7 @@ impl HeavenOverlay {
                         rx = cx0 - gap;
                     }
                     drop(dl);
-                    ui.set_cursor_screen_pos([sp[0], sp[1] + bh + 10.0]);
+                    ui.set_cursor_screen_pos([sp[0], sp[1] + bh + 10.0 * s]);
                 }
 
                 // Header banner image removed — start the page with a small top spacer so the
@@ -1588,7 +1594,7 @@ impl HeavenOverlay {
                 // intentionally not drawn.)
                 #[cfg(feature = "banner")]
                 let _ = banner_tex;
-                ui.dummy([0.0, 6.0]);
+                ui.dummy([0.0, 6.0 * s]);
 
                 let _cardbg = ui.push_style_color(StyleColor::ChildBg, [0.0, 0.0, 0.0, 0.0]);
                 let _cardpad = ui.push_style_var(StyleVar::WindowPadding([2.0, 6.0]));

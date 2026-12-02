@@ -135,6 +135,16 @@ fn main() -> Result<()> {
             eprintln!("RegisterClassExW failed");
         }
 
+        // TRACKSIDE_PREVIEW_SIZE=WxH: the CLIENT size to render at (e.g. 2110x1187 = a 150%-scaled
+        // laptop's game window), so layouts can be checked at another display height. The frame
+        // adds about 16x39 px at 100% scaling.
+        let (win_w, win_h) = std::env::var("TRACKSIDE_PREVIEW_SIZE")
+            .ok()
+            .and_then(|v| {
+                let (a, b) = v.split_once('x')?;
+                Some((a.trim().parse::<i32>().ok()? + 16, b.trim().parse::<i32>().ok()? + 39))
+            })
+            .unwrap_or((1280, 800));
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE::default(),
             class_name,
@@ -142,8 +152,8 @@ fn main() -> Result<()> {
             WS_OVERLAPPEDWINDOW | WS_VISIBLE,
             CW_USEDEFAULT,
             CW_USEDEFAULT,
-            1280,
-            800,
+            win_w,
+            win_h,
             HWND::default(),
             HMENU::default(),
             hinstance,
