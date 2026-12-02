@@ -1641,7 +1641,7 @@ impl HeavenOverlay {
                                                 Some(Ctrl::Help(t)) => Some(*t),
                                                 _ => None,
                                             };
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             if toggle_row_help(ui, id, label, g(), cw, help) {
                                                 s(!g());
                                                 crate::settings::save_current();
@@ -1650,13 +1650,13 @@ impl HeavenOverlay {
                                         Ctrl::SliderF32 { id, min, max, get, set, unit, .. } => {
                                             let g = *get;
                                             let s = *set;
-                                            ui.dummy([0.0, 8.0]);
+                                            ui.dummy([0.0, 8.0 * zk(ui)]);
                                             let mut v = g();
-                                            if pink_slider_f32(ui, id, *min, *max, &mut v, cw - 32.0) {
+                                            if pink_slider_f32(ui, id, *min, *max, &mut v, cw - 32.0 * zk(ui)) {
                                                 s(v);
                                                 crate::settings::save_current();
                                             }
-                                            ui.dummy([0.0, 4.0]);
+                                            ui.dummy([0.0, 4.0 * zk(ui)]);
                                             ui.text_colored(DIM, "Current:");
                                             ui.same_line();
                                             let cc = if (v - 1.0).abs() < 0.05 { DIM } else { GOOD };
@@ -1665,7 +1665,7 @@ impl HeavenOverlay {
                                         Ctrl::Cycle { id, label, label_of, next } => {
                                             let lo = *label_of;
                                             let nx = *next;
-                                            ui.dummy([0.0, 8.0]);
+                                            ui.dummy([0.0, 8.0 * zk(ui)]);
                                             label_beside(ui, DIM, *label, 32.0);
                                             if btn(ui, id, lo()) {
                                                 nx();
@@ -1677,16 +1677,16 @@ impl HeavenOverlay {
                                             // Adjacent buttons form one row (Telemetry's two presets
                                             // stacked as a ragged column otherwise).
                                             if matches!(prev, Some(Ctrl::Button { .. })) {
-                                                ui.same_line_with_spacing(0.0, 8.0);
+                                                ui.same_line_with_spacing(0.0, 8.0 * zk(ui));
                                             } else {
-                                                ui.dummy([0.0, 6.0]);
+                                                ui.dummy([0.0, 6.0 * zk(ui)]);
                                             }
                                             if btn(ui, id, label) {
                                                 a();
                                             }
                                         }
                                         Ctrl::Note(t) => {
-                                            ui.dummy([0.0, 4.0]);
+                                            ui.dummy([0.0, 4.0 * zk(ui)]);
                                             ui.text_colored(DIM, *t);
                                         }
                                         Ctrl::Help(t) => {
@@ -1700,7 +1700,7 @@ impl HeavenOverlay {
                                             let cur = crate::performance::fps::current();
                                             let capped = cur > 0;
                                             let unlimited = cur < 0;
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             // Cap and Unlimited are mutually exclusive and reflect the real
                                             // mode; toggling the active one returns to Off (no more "both on").
                                             if toggle_row(ui, "##cap", "Cap FPS", capped, cw) {
@@ -1708,20 +1708,20 @@ impl HeavenOverlay {
                                                 crate::performance::fps::set_cap(if capped { 0 } else { *fps_val });
                                                 crate::settings::save_current();
                                             }
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             if toggle_row(ui, "##unl", "Unlimited", unlimited, cw) {
                                                 *fps_on = false;
                                                 crate::performance::fps::set_cap(if unlimited { 0 } else { -1 });
                                                 crate::settings::save_current();
                                             }
-                                            ui.dummy([0.0, 8.0]);
+                                            ui.dummy([0.0, 8.0 * zk(ui)]);
                                             ui.text_colored(DIM, "FPS limit");
-                                            if pink_slider_i32(ui, "##fpscap", 1, 300, fps_val, cw - 32.0) {
+                                            if pink_slider_i32(ui, "##fpscap", 1, 300, fps_val, cw - 32.0 * zk(ui)) {
                                                 *fps_on = true;
                                                 crate::performance::fps::set_cap(*fps_val);
                                                 crate::settings::save_current();
                                             }
-                                            ui.dummy([0.0, 4.0]);
+                                            ui.dummy([0.0, 4.0 * zk(ui)]);
                                             ui.text_colored(DIM, "Current cap:");
                                             ui.same_line();
                                             let (cap_txt, cap_col) = if cur < 0 {
@@ -1732,7 +1732,7 @@ impl HeavenOverlay {
                                                 (format!("{cur} FPS"), GOOD)
                                             };
                                             val(ui, cap_col, &cap_txt);
-                                            ui.dummy([0.0, 2.0]);
+                                            ui.dummy([0.0, 2.0 * zk(ui)]);
                                             ui.text_colored(DIM, "Real FPS:");
                                             ui.same_line();
                                             val(ui, GOOD, &format!("{fps_now}"));
@@ -1740,12 +1740,12 @@ impl HeavenOverlay {
                                         #[cfg(feature = "freecam")]
                                         Ctrl::Custom(Custom::Freecam) => {
                                             let fc = crate::freecam::is_enabled();
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             if toggle_row(ui, "##fc", "Race freecam", fc, cw) {
                                                 crate::settings::set_freecam(!fc);
                                             }
                                             if fc {
-                                                ui.dummy([0.0, 4.0]);
+                                                ui.dummy([0.0, 4.0 * zk(ui)]);
                                                 if crate::freecam::is_follow() {
                                                     ui.text_colored(accent(), format!("follow gate {}/{}", crate::freecam::target_gate(), crate::freecam::max_gate()));
                                                     if btn(ui, "##prevuma", "< prev Uma") {
@@ -1756,7 +1756,7 @@ impl HeavenOverlay {
                                                         crate::freecam::cycle_target(1);
                                                     }
                                                 }
-                                                ui.dummy([0.0, 4.0]);
+                                                ui.dummy([0.0, 4.0 * zk(ui)]);
                                                 crate::freecam::draw_preset_panel(ui, cw);
                                                 let pose = crate::freecam::captured_pose();
                                                 if !pose.is_empty() {
@@ -1781,14 +1781,14 @@ impl HeavenOverlay {
                                             } else {
                                                 ui.text_colored(WARN, "no intro file");
                                             }
-                                            ui.dummy([0.0, 8.0]);
+                                            ui.dummy([0.0, 8.0 * zk(ui)]);
                                             if btn(ui, "##replay", "Replay intro") {
                                                 *intro_done = false;
                                                 *intro_force = true;
                                                 crate::audio::play();
                                                 crate::intro_player::start();
                                             }
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             ui.text_colored(DIM, "Drop intro_full.bin + intro_song.ogg next to the DLL,");
                                             ui.text_colored(DIM, "or build them with tools/pack_intro.py.");
                                         }
@@ -1796,7 +1796,7 @@ impl HeavenOverlay {
                                             ui.text_colored(DIM, "Current version");
                                             ui.text_colored(accent(), concat!("Trackside  v", env!("CARGO_PKG_VERSION")));
                                             let ust = crate::selfupdate::status();
-                                            ui.dummy([0.0, 4.0]);
+                                            ui.dummy([0.0, 4.0 * zk(ui)]);
                                             ui.text_colored(DIM, "Status:");
                                             ui.same_line();
                                             if ust.is_empty() {
@@ -1804,29 +1804,29 @@ impl HeavenOverlay {
                                             } else {
                                                 ui.text_colored(GOOD, &ust);
                                             }
-                                            ui.dummy([0.0, 10.0]);
+                                            ui.dummy([0.0, 10.0 * zk(ui)]);
                                             // Manual check ignores the "don't ask again" skip (force = true).
-                                            if btn_primary_sized(ui, "##chk", "Check for updates", 32.0) {
+                                            if btn_primary_sized(ui, "##chk", "Check for updates", 32.0 * zk(ui)) {
                                                 crate::selfupdate::check(true);
                                             }
                                             ui.same_line();
                                             if btn(ui, "##rel", "Releases") {
                                                 open_url(crate::update::RELEASES_URL);
                                             }
-                                            ui.dummy([0.0, 10.0]);
+                                            ui.dummy([0.0, 10.0 * zk(ui)]);
                                             rule(ui, cw);
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             version_switch_ui(ui, cw);
                                         }
                                         Ctrl::Custom(Custom::AboutLayout) => {
                                             let cen = crate::settings::menu_centered();
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             if toggle_row(ui, "##cen", "Centered window", cen, cw) {
                                                 crate::settings::set_menu_centered(!cen);
                                                 *relayout = true;
                                             }
                                             if !cen {
-                                                ui.dummy([0.0, 4.0]);
+                                                ui.dummy([0.0, 4.0 * zk(ui)]);
                                                 let flip = if *rail_right { "Dock left" } else { "Dock right" };
                                                 if btn(ui, "##dock", flip) {
                                                     *rail_right = !*rail_right;
@@ -1834,21 +1834,21 @@ impl HeavenOverlay {
                                                     *relayout = true;
                                                 }
                                             }
-                                            ui.dummy([0.0, 8.0]);
+                                            ui.dummy([0.0, 8.0 * zk(ui)]);
                                             label_beside(ui, DIM, "Open / close key", 32.0);
                                             menu_key_button(ui, true);
                                             ui.same_line();
                                             hint_beside(ui, DIM, "(click, then press a key)", 32.0);
-                                            ui.dummy([0.0, 8.0]);
+                                            ui.dummy([0.0, 8.0 * zk(ui)]);
                                             let classic = crate::settings::classic_menu();
                                             if toggle_row(ui, "##classic", "Classic menu", classic, cw) {
                                                 crate::settings::set_classic_menu(!classic);
                                             }
-                                            ui.dummy([0.0, 2.0]);
+                                            ui.dummy([0.0, 2.0 * zk(ui)]);
                                             ui.text_colored(DIM, "Switch to the original basic menu.");
                                         }
                                         Ctrl::Custom(Custom::Credits) => {
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             if btn(ui, "##gh", "GitHub") {
                                                 open_url("https://github.com/TheCing/Trackside");
                                             }
@@ -1856,25 +1856,25 @@ impl HeavenOverlay {
                                             if btn(ui, "##chl", "Changelog") {
                                                 open_url(crate::update::RELEASES_URL);
                                             }
-                                            ui.dummy([0.0, 10.0]);
+                                            ui.dummy([0.0, 10.0 * zk(ui)]);
                                             rule(ui, cw);
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             reset_button(ui);
-                                            ui.dummy([0.0, 8.0]);
+                                            ui.dummy([0.0, 8.0 * zk(ui)]);
                                             ui.text_colored(accent(), concat!("Trackside  v", env!("CARGO_PKG_VERSION")));
                                             ui.text_colored(DIM, "by TheCing \u{00b7} a fork of Heaven by Night DC");
                                         }
                                         Ctrl::Custom(Custom::TeamTrials) => {
-                                            ui.dummy([0.0, 6.0]);
+                                            ui.dummy([0.0, 6.0 * zk(ui)]);
                                             let tt = crate::settings::tt_capture();
                                             if toggle_row(ui, "##tt", "Capture results", tt, cw) {
                                                 crate::settings::set_tt_capture(!tt);
                                             }
                                             if crate::friendlyplugins::horseact_active() {
-                                                ui.dummy([0.0, 2.0]);
+                                                ui.dummy([0.0, 2.0 * zk(ui)]);
                                                 ui.text_colored(DIM, "Handled by horseACT this session");
                                             } else if tt {
-                                                ui.dummy([0.0, 2.0]);
+                                                ui.dummy([0.0, 2.0 * zk(ui)]);
                                                 val(ui, GOOD, &format!("{} saved", crate::htt::saved()));
                                             }
                                         }
@@ -2461,6 +2461,7 @@ thread_local! {
 /// can leave the same margin on the right - it used to get the full width and ran to the edge.
 const CARD_PAD: f32 = 22.0;
 fn card<F: FnOnce(f32)>(ui: &Ui, w: f32, key: &'static str, first: bool, last: bool, body: F) {
+    let k = zk(ui);
     let start = ui.cursor_screen_pos();
     let cached = CARD_H.with(|m| m.borrow().get(key).copied()).unwrap_or(60.0);
     let end = [start[0] + w, start[1] + cached];
@@ -2473,7 +2474,7 @@ fn card<F: FnOnce(f32)>(ui: &Ui, w: f32, key: &'static str, first: bool, last: b
         if first || last {
             dl.add_rect(start, end, CARD_BG)
                 .filled(true)
-                .rounding(16.0)
+                .rounding(16.0 * k)
                 .round_top_left(first)
                 .round_top_right(first)
                 .round_bot_left(last)
@@ -2485,18 +2486,18 @@ fn card<F: FnOnce(f32)>(ui: &Ui, w: f32, key: &'static str, first: bool, last: b
         // Basic divider between sections (drawn at the top edge, skipped above the first).
         if !first {
             dl.add_line(
-                [start[0] + 14.0, start[1]],
-                [end[0] - 14.0, start[1]],
+                [start[0] + 14.0 * k, start[1]],
+                [end[0] - 14.0 * k, start[1]],
                 [1.0, 1.0, 1.0, 0.07],
             )
             .thickness(1.0)
             .build();
         }
     } // release the draw list before the body draws its own widgets
-    ui.set_cursor_screen_pos([start[0] + CARD_PAD, start[1] + 16.0]);
-    let inner = w - CARD_PAD * 2.0;
+    ui.set_cursor_screen_pos([start[0] + CARD_PAD * k, start[1] + 16.0 * k]);
+    let inner = w - CARD_PAD * k * 2.0;
     ui.group(|| body(inner));
-    let measured = (ui.item_rect_max()[1] - start[1]) + 16.0;
+    let measured = (ui.item_rect_max()[1] - start[1]) + 16.0 * k;
     CARD_H.with(|m| {
         m.borrow_mut().insert(key, measured);
     });
@@ -2504,22 +2505,34 @@ fn card<F: FnOnce(f32)>(ui: &Ui, w: f32, key: &'static str, first: bool, last: b
     ui.set_cursor_screen_pos([start[0], start[1] + cached.max(measured)]);
 }
 
+/// The text zoom of the window being drawn: the current font size over that font's own base size,
+/// so 1.0 at the design size whichever face is pushed. Every window sets this zoom for its text
+/// (the menu: width / MENU_W; the panels: their own scale), and the shared helpers multiply their
+/// lengths by it so boxes grow with the text inside them instead of staying at their 1.0 pixel
+/// size (laptop at a 1187 px tall window, 2026-11-30: pills and plates overflowed). Exactly 1.0 at
+/// the design size, so nothing moves there.
+pub(crate) fn zk(ui: &Ui) -> f32 {
+    let base = ui.current_font().font_size;
+    if base > 0.0 { ui.current_font_size() / base } else { 1.0 }
+}
+
 /// A section header: an icon in a soft rounded badge, then an accent-coloured title.
 fn section(ui: &Ui, icon_font: Option<imgui::FontId>, glyph: &str, title: &str, w: f32) {
+    let k = zk(ui);
     if let Some(f) = icon_font {
         let p = ui.cursor_screen_pos();
-        let b = 26.0; // badge size
+        let b = 26.0 * k; // badge size
         ui.get_window_draw_list()
-            .add_rect([p[0], p[1] - 2.0], [p[0] + b, p[1] - 2.0 + b], badge_bg())
+            .add_rect([p[0], p[1] - 2.0 * k], [p[0] + b, p[1] - 2.0 * k + b], badge_bg())
             .filled(true)
-            .rounding(7.0)
+            .rounding(7.0 * k)
             .build();
-        ui.set_cursor_screen_pos([p[0] + 5.0, p[1] + 3.0]);
+        ui.set_cursor_screen_pos([p[0] + 5.0 * k, p[1] + 3.0 * k]);
         {
             let _t = ui.push_font(f);
             ui.text_colored(accent(), glyph);
         }
-        ui.set_cursor_screen_pos([p[0] + b + 9.0, p[1] + 4.0]);
+        ui.set_cursor_screen_pos([p[0] + b + 9.0 * k, p[1] + 4.0 * k]);
     }
     if let Some(tf) = TITLE_FONT.with(|c| c.get()) {
         let _t = ui.push_font(tf);
@@ -2532,16 +2545,17 @@ fn section(ui: &Ui, icon_font: Option<imgui::FontId>, glyph: &str, title: &str, 
     let aw = w.min(ui.content_region_avail()[0]);
     let p = ui.cursor_screen_pos();
     ui.get_window_draw_list()
-        .add_line([p[0], p[1] + 2.0], [p[0] + aw, p[1] + 2.0], crate::theme::accent_a(0.22))
+        .add_line([p[0], p[1] + 2.0 * k], [p[0] + aw, p[1] + 2.0 * k], crate::theme::accent_a(0.22))
         .thickness(1.0)
         .build();
-    ui.dummy([0.0, 9.0]);
+    ui.dummy([0.0, 9.0 * k]);
 }
 
 /// Trackside pill toggle. Flat: dark slate track (OFF) cross-fading to teal (ON), white knob
 /// with a teal ring. No glow halo. Returns true on the frame it was clicked.
 fn pill_toggle(ui: &Ui, id: &str, on: bool) -> bool {
-    let (w, h, rad) = (54.0, 26.0, 13.0);
+    let k = zk(ui);
+    let (w, h, rad) = (54.0 * k, 26.0 * k, 13.0 * k);
     let p = ui.cursor_screen_pos();
     let clicked = ui.invisible_button(id, [w, h]);
     let hov = ui.is_item_hovered();
@@ -2564,14 +2578,14 @@ fn pill_toggle(ui: &Ui, id: &str, on: bool) -> bool {
     dl.add_rect(p, [p[0] + w, p[1] + h], border).rounding(rad).thickness(1.4).build();
 
     // ── 3. Knob: slides L↔R, white core, teal ring (on / hover) ──
-    let r = 11.0;
-    let travel = w - 2.0 * (r + 3.0);
-    let kx = p[0] + (r + 3.0) + t * travel;
+    let r = 11.0 * k;
+    let travel = w - 2.0 * (r + 3.0 * k);
+    let kx = p[0] + (r + 3.0 * k) + t * travel;
     // soft drop shadow under the knob
-    dl.add_circle([kx, cy + 1.0], r, [0.0, 0.0, 0.0, 0.18]).filled(true).build();
+    dl.add_circle([kx, cy + 1.0 * k], r, [0.0, 0.0, 0.0, 0.18]).filled(true).build();
     // knob body (clean white) + inner highlight
     dl.add_circle([kx, cy], r, [1.0, 0.99, 1.0, 1.0]).filled(true).build();
-    dl.add_circle([kx - 1.6, cy - 1.6], r * 0.45, [1.0, 1.0, 1.0, 0.9]).filled(true).build();
+    dl.add_circle([kx - 1.6 * k, cy - 1.6 * k], r * 0.45, [1.0, 1.0, 1.0, 0.9]).filled(true).build();
     // ring
     let ring = lerp_col([0.46, 0.50, 0.50, 0.30 + 0.45 * hv], accent_hi(), t);
     dl.add_circle([kx, cy], r, ring).thickness(2.0).build();
@@ -2586,22 +2600,24 @@ pub(crate) fn toggle_row(ui: &Ui, id: &str, label: &str, on: bool, row_w: f32) -
 
 /// [`toggle_row`] with an optional info icon right after the label (tooltip = `help`).
 pub(crate) fn toggle_row_help(ui: &Ui, id: &str, label: &str, on: bool, row_w: f32, help: Option<&str>) -> bool {
+    let k = zk(ui);
     ui.text(label);
     if let Some(t) = help {
-        ui.same_line_with_spacing(0.0, 6.0);
+        ui.same_line_with_spacing(0.0, 6.0 * k);
         help_icon(ui, t);
     }
     // The pill is 54 wide; end it exactly at the row's right edge so toggles line up with the
     // cards and hairlines (the old 82 left a 28 px ragged margin once bodies got the inner width).
-    ui.same_line_with_pos(row_w - 54.0);
+    ui.same_line_with_pos(row_w - 54.0 * k);
     let cp = ui.cursor_screen_pos();
-    ui.set_cursor_screen_pos([cp[0], cp[1] - 3.0]);
+    ui.set_cursor_screen_pos([cp[0], cp[1] - 3.0 * k]);
     pill_toggle(ui, id, on)
 }
 
 /// Pink gradient slider drawn at the cursor. Mutates `val` while dragged; returns true on change.
 pub(crate) fn pink_slider_f32(ui: &Ui, id: &str, min: f32, max: f32, val: &mut f32, w: f32) -> bool {
-    let h = 20.0;
+    let k = zk(ui);
+    let h = 20.0 * k;
     let p = ui.cursor_screen_pos();
     ui.invisible_button(id, [w, h]);
     let active = ui.is_item_active();
@@ -2623,12 +2639,12 @@ pub(crate) fn pink_slider_f32(ui: &Ui, id: &str, min: f32, max: f32, val: &mut f
     let cy = p[1] + h * 0.5;
     let fx = p[0] + w * t;
     let dl = ui.get_window_draw_list();
-    dl.add_rect([p[0], cy - 3.0], [p[0] + w, cy + 3.0], TRACK_BG)
+    dl.add_rect([p[0], cy - 3.0 * k], [p[0] + w, cy + 3.0 * k], TRACK_BG)
         .filled(true)
-        .rounding(3.0)
+        .rounding(3.0 * k)
         .build();
-    dl.add_rect_filled_multicolor([p[0], cy - 3.0], [fx, cy + 3.0], grad_l(), grad_r(), grad_r(), grad_l());
-    let kr = 8.0 + 1.0 * hv;
+    dl.add_rect_filled_multicolor([p[0], cy - 3.0 * k], [fx, cy + 3.0 * k], grad_l(), grad_r(), grad_r(), grad_l());
+    let kr = (8.0 + 1.0 * hv) * k;
     dl.add_circle([fx, cy], kr, [1.0, 1.0, 1.0, 1.0]).filled(true).build();
     dl.add_circle([fx, cy], kr, accent_hi()).thickness(2.0).build();
     changed
@@ -2641,6 +2657,7 @@ pub(crate) fn pink_slider_f32(ui: &Ui, id: &str, min: f32, max: f32, val: &mut f
 /// line's top while the control is 32-34 px tall, so labels sat visibly higher than the control
 /// they describe. Centre the text on `h`, then put the cursor back on the control's baseline.
 pub(crate) fn label_beside(ui: &Ui, col: [f32; 4], text: &str, h: f32) {
+    let h = h * zk(ui); // callers pass the control's height at the design size (32 = btn)
     let th = ui.text_line_height();
     let p = ui.cursor_pos();
     ui.set_cursor_pos([p[0], p[1] + ((h - th) * 0.5).max(0.0)]);
@@ -2663,6 +2680,7 @@ pub(crate) fn rule(ui: &Ui, w: f32) {
 
 /// Text that FOLLOWS a framed control of height `h` on the same line: centred on it.
 fn hint_beside(ui: &Ui, col: [f32; 4], text: &str, h: f32) {
+    let h = h * zk(ui);
     // Anchor to the PREVIOUS item's top (the control), not the cursor: imgui measures a same-line
     // row from the first item's y, and a centred label shifted that y, so cursor-relative maths
     // landed the hint ~7 px low.
@@ -2674,7 +2692,8 @@ fn hint_beside(ui: &Ui, col: [f32; 4], text: &str, h: f32) {
 }
 
 pub(crate) fn btn(ui: &Ui, id: &str, label: &str) -> bool {
-    let (pad, h) = (15.0, 32.0);
+    let k = zk(ui);
+    let (pad, h) = (15.0 * k, 32.0 * k);
     let ts = ui.calc_text_size(label);
     let w = ts[0] + pad * 2.0;
     let p = ui.cursor_screen_pos();
@@ -2683,10 +2702,10 @@ pub(crate) fn btn(ui: &Ui, id: &str, label: &str) -> bool {
     let dl = ui.get_window_draw_list();
     dl.add_rect(p, [p[0] + w, p[1] + h], if hov { BTN_HI } else { BTN_BG })
         .filled(true)
-        .rounding(9.0)
+        .rounding(9.0 * k)
         .build();
     dl.add_rect(p, [p[0] + w, p[1] + h], crate::theme::accent_a(if hov { 0.65 } else { 0.32 }))
-        .rounding(9.0)
+        .rounding(9.0 * k)
         .thickness(1.2)
         .build();
     dl.add_text([p[0] + pad, p[1] + (h - ts[1]) * 0.5], TEXT, label);
@@ -2695,13 +2714,15 @@ pub(crate) fn btn(ui: &Ui, id: &str, label: &str) -> bool {
 
 /// Primary (filled teal) button, auto-sized. For a highlighted primary action.
 pub(crate) fn btn_primary(ui: &Ui, id: &str, label: &str) -> bool {
-    btn_primary_sized(ui, id, label, 34.0)
+    btn_primary_sized(ui, id, label, 34.0 * zk(ui))
 }
 
 /// [`btn_primary`] at an explicit height — pass `ui.frame_height()` to sit flush beside
 /// combos/inputs on the same row (the fixed 34px reads oversized next to them).
 pub(crate) fn btn_primary_sized(ui: &Ui, id: &str, label: &str, h: f32) -> bool {
-    let pad = if h < 30.0 { 12.0 } else { 16.0 };
+    // `h` is already a screen height (callers pass frame_height() or a zk-scaled value)
+    let k = zk(ui);
+    let pad = if h < 30.0 * k { 12.0 * k } else { 16.0 * k };
     let ts = ui.calc_text_size(label);
     let w = ts[0] + pad * 2.0;
     let p = ui.cursor_screen_pos();
@@ -2709,7 +2730,7 @@ pub(crate) fn btn_primary_sized(ui: &Ui, id: &str, label: &str, h: f32) -> bool 
     let hov = ui.is_item_hovered();
     let fill = if hov { accent_hi() } else { accent() };
     let dl = ui.get_window_draw_list();
-    dl.add_rect(p, [p[0] + w, p[1] + h], fill).filled(true).rounding((h * 0.26).min(9.0)).build();
+    dl.add_rect(p, [p[0] + w, p[1] + h], fill).filled(true).rounding((h * 0.26).min(9.0 * k)).build();
     dl.add_text([p[0] + pad, p[1] + (h - ts[1]) * 0.5], crate::theme::on_accent(), label);
     clicked
 }
@@ -2719,7 +2740,8 @@ pub(crate) fn btn_primary_enabled(ui: &Ui, id: &str, label: &str, enabled: bool)
     if enabled {
         return btn_primary(ui, id, label);
     }
-    let (pad, h) = (16.0, 34.0);
+    let k = zk(ui);
+    let (pad, h) = (16.0 * k, 34.0 * k);
     let ts = ui.calc_text_size(label);
     let w = ts[0] + pad * 2.0;
     let p = ui.cursor_screen_pos();
@@ -2727,7 +2749,7 @@ pub(crate) fn btn_primary_enabled(ui: &Ui, id: &str, label: &str, enabled: bool)
     let dl = ui.get_window_draw_list();
     dl.add_rect(p, [p[0] + w, p[1] + h], crate::theme::accent_a(0.18))
         .filled(true)
-        .rounding(9.0)
+        .rounding(9.0 * k)
         .build();
     dl.add_text([p[0] + pad, p[1] + (h - ts[1]) * 0.5], DIM, label);
     false
@@ -2795,7 +2817,8 @@ pub(crate) fn pbar(ui: &Ui, frac: f32, w: f32, h: f32, col: [f32; 4], overlay: &
 /// Small square icon button (MDL2 glyph). `danger` tints it red on hover (for Delete). Shows `tip`
 /// as a tooltip. Returns clicked. Keeps the TT rows compact vs three text buttons.
 pub(crate) fn icon_btn(ui: &Ui, id: &str, glyph: &str, tip: &str, danger: bool) -> bool {
-    let sz = 30.0;
+    let k = zk(ui);
+    let sz = 30.0 * k;
     let p = ui.cursor_screen_pos();
     let clicked = ui.invisible_button(id, [sz, sz]);
     let hov = ui.is_item_hovered();
@@ -2806,13 +2829,13 @@ pub(crate) fn icon_btn(ui: &Ui, id: &str, glyph: &str, tip: &str, danger: bool) 
         } else {
             BTN_BG
         };
-        dl.add_rect(p, [p[0] + sz, p[1] + sz], bg).filled(true).rounding(8.0).build();
+        dl.add_rect(p, [p[0] + sz, p[1] + sz], bg).filled(true).rounding(8.0 * k).build();
         let bcol = if danger && hov {
             [0.95, 0.42, 0.50, 0.85]
         } else {
             crate::theme::accent_a(if hov { 0.6 } else { 0.30 })
         };
-        dl.add_rect(p, [p[0] + sz, p[1] + sz], bcol).rounding(8.0).thickness(1.2).build();
+        dl.add_rect(p, [p[0] + sz, p[1] + sz], bcol).rounding(8.0 * k).thickness(1.2).build();
     }
     if let Some(f) = ICON_FONT.with(|c| c.get()) {
         let _t = ui.push_font(f);
@@ -2861,33 +2884,35 @@ pub(crate) fn text_wrapped_colored(ui: &Ui, col: [f32; 4], text: &str) {
 /// Rounded card body with the house wash at the cursor. Draws the background only; the caller
 /// positions content inside and advances past it with `auto_card_end`.
 pub(crate) fn auto_card(ui: &Ui, w: f32, h: f32, live: bool) -> [f32; 2] {
+    let k = zk(ui);
     let p = ui.cursor_screen_pos();
     let dl = ui.get_window_draw_list();
-    dl.add_rect(p, [p[0] + w, p[1] + h], [1.0, 1.0, 1.0, 0.040]).filled(true).rounding(12.0).build();
+    dl.add_rect(p, [p[0] + w, p[1] + h], [1.0, 1.0, 1.0, 0.040]).filled(true).rounding(12.0 * k).build();
     let acc = accent();
     let a = if live { 0.18 } else { 0.08 };
     let (wl, wr) = ([acc[0], acc[1], acc[2], a], [acc[0], acc[1], acc[2], 0.0]);
-    dl.add_rect(p, [p[0] + 24.0, p[1] + h], wl)
+    dl.add_rect(p, [p[0] + 24.0 * k, p[1] + h], wl)
         .filled(true)
-        .rounding(12.0)
+        .rounding(12.0 * k)
         .round_top_right(false)
         .round_bot_right(false)
         .build();
-    dl.add_rect_filled_multicolor([p[0] + 24.0, p[1]], [p[0] + w * 0.72, p[1] + h], wl, wr, wr, wl);
+    dl.add_rect_filled_multicolor([p[0] + 24.0 * k, p[1]], [p[0] + w * 0.72, p[1] + h], wl, wr, wr, wl);
     let edge = if live { crate::theme::accent_a(0.35) } else { [1.0, 1.0, 1.0, 0.09] };
-    dl.add_rect(p, [p[0] + w, p[1] + h], edge).rounding(12.0).thickness(1.0).build();
+    dl.add_rect(p, [p[0] + w, p[1] + h], edge).rounding(12.0 * k).thickness(1.0).build();
     p
 }
 pub(crate) fn auto_card_end(ui: &Ui, p: [f32; 2], h: f32) {
     ui.set_cursor_screen_pos([p[0], p[1] + h]);
-    ui.dummy([1.0, 8.0]);
+    ui.dummy([1.0, 8.0 * zk(ui)]);
 }
 
 /// Status dot that breathes while `live`, with a soft halo. Advances the cursor like status_dot.
 pub(crate) fn pulse_dot(ui: &Ui, key: &str, color: [f32; 4], live: bool) {
+    let k = zk(ui);
     let p = ui.cursor_screen_pos();
     let h = ui.text_line_height_with_spacing();
-    let c = [p[0] + 6.0, p[1] + h * 0.5];
+    let c = [p[0] + 6.0 * k, p[1] + h * 0.5];
     let a = if live {
         advance_flow_phase(key);
         let ph = anim_get(key);
@@ -2897,10 +2922,10 @@ pub(crate) fn pulse_dot(ui: &Ui, key: &str, color: [f32; 4], live: bool) {
     };
     let dl = ui.get_window_draw_list();
     if live {
-        dl.add_circle(c, 8.5, [color[0], color[1], color[2], 0.10 + 0.12 * a]).filled(true).build();
+        dl.add_circle(c, 8.5 * k, [color[0], color[1], color[2], 0.10 + 0.12 * a]).filled(true).build();
     }
-    dl.add_circle(c, 4.2, [color[0], color[1], color[2], a]).filled(true).build();
-    ui.dummy([16.0, h]);
+    dl.add_circle(c, 4.2 * k, [color[0], color[1], color[2], a]).filled(true).build();
+    ui.dummy([16.0 * k, h]);
 }
 
 /// Gradient progress pill on a dim track, eased. `label_l` sits above-left, `label_r` above-right.
@@ -2996,8 +3021,9 @@ fn count_pips(ui: &Ui, key: &str, label: &str, n: Option<usize>, max: usize, w: 
 
 /// The active filters as chips, right-aligned within `w` from the current cursor row.
 pub(crate) fn chip_row_right(ui: &Ui, parts: &[String], w: f32, row_y: f32) {
-    let pad = 8.0;
-    let gap = 6.0;
+    let k = zk(ui);
+    let pad = 8.0 * k; // = opt_chip's pad
+    let gap = 6.0 * k;
     let total: f32 = parts.iter().map(|s| ui.calc_text_size(s)[0] + pad * 2.0).sum::<f32>() + gap * (parts.len().max(1) as f32 - 1.0);
     let start_x = ui.cursor_screen_pos()[0] + w - total;
     let mut x = start_x;
@@ -3025,17 +3051,18 @@ fn text_dot_cy(top: f32, h: f32) -> f32 {
 }
 
 pub(crate) fn status_dot(ui: &Ui, color: [f32; 4], text: &str) {
+    let k = zk(ui);
     let p = ui.cursor_screen_pos();
     // Reserve the dot's column, draw the text, THEN place the dot on the rect the text actually
     // occupied. Positioning it from the cursor instead guesses at a line height that the text may
     // not have - which is exactly how it drifted out of line.
-    ui.dummy([14.0, 1.0]);
+    ui.dummy([14.0 * k, 1.0]);
     ui.same_line();
     ui.text_colored(color, text);
     let top = ui.item_rect_min()[1];
     let h = ui.item_rect_max()[1] - top;
     ui.get_window_draw_list()
-        .add_circle([p[0] + 5.0, text_dot_cy(top, h)], 4.0, color)
+        .add_circle([p[0] + 5.0 * k, text_dot_cy(top, h)], 4.0 * k, color)
         .filled(true)
         .build();
 }
@@ -3044,8 +3071,9 @@ pub(crate) fn status_dot(ui: &Ui, color: [f32; 4], text: &str) {
 /// box. The card headers all pair the two, and every one of them had the dot 2 px low while the
 /// dot was placed before the text and guessed at its height.
 pub(crate) fn pulse_label(ui: &Ui, key: &str, dot: [f32; 4], live: bool, ink: [f32; 4], label: &str) {
+    let k = zk(ui);
     let p = ui.cursor_screen_pos();
-    ui.dummy([16.0, 1.0]);
+    ui.dummy([16.0 * k, 1.0]);
     ui.same_line();
     {
         let _t = opt_semibold(ui, false);
@@ -3053,7 +3081,7 @@ pub(crate) fn pulse_label(ui: &Ui, key: &str, dot: [f32; 4], live: bool, ink: [f
     }
     let top = ui.item_rect_min()[1];
     let h = ui.item_rect_max()[1] - top;
-    let c = [p[0] + 6.0, text_dot_cy(top, h)];
+    let c = [p[0] + 6.0 * k, text_dot_cy(top, h)];
     let a = if live {
         advance_flow_phase(key);
         let ph = anim_get(key);
@@ -3063,9 +3091,9 @@ pub(crate) fn pulse_label(ui: &Ui, key: &str, dot: [f32; 4], live: bool, ink: [f
     };
     let dl = ui.get_window_draw_list();
     if live {
-        dl.add_circle(c, 8.5, [dot[0], dot[1], dot[2], 0.10 + 0.12 * a]).filled(true).build();
+        dl.add_circle(c, 8.5 * k, [dot[0], dot[1], dot[2], 0.10 + 0.12 * a]).filled(true).build();
     }
-    dl.add_circle(c, 4.2, [dot[0], dot[1], dot[2], a]).filled(true).build();
+    dl.add_circle(c, 4.2 * k, [dot[0], dot[1], dot[2], a]).filled(true).build();
 }
 
 
@@ -3211,7 +3239,7 @@ fn draw_followers(ui: &Ui, w: f32) {
             if phase == Phase::Preview {
                 ui.same_line();
                 let cur = ui.cursor_pos();
-                ui.set_cursor_pos([(w - 32.0).max(cur[0] + 8.0), cur[1] - 4.0]);
+                ui.set_cursor_pos([(w - 32.0 * zk(ui)).max(cur[0] + 8.0), cur[1] - 4.0]);
                 if icon_btn(ui, &format!("##prpin{i}"), "\u{E718}", "Keep (pin to whitelist)", false) {
                     pruner::pin(f.viewer_id, &f.name);
                 }
@@ -3265,7 +3293,7 @@ fn draw_followers(ui: &Ui, w: f32) {
             ui.text_colored(DIM, if p.viewer_id != 0 { format!("({})", p.viewer_id) } else { "(by name)".into() }.as_str());
             ui.same_line();
             let cur = ui.cursor_pos();
-            ui.set_cursor_pos([(w - 32.0).max(cur[0] + 8.0), cur[1] - 4.0]);
+            ui.set_cursor_pos([(w - 32.0 * zk(ui)).max(cur[0] + 8.0), cur[1] - 4.0]);
             if icon_btn(ui, &format!("##prunpin{i}"), "\u{E74D}", "Unpin", true) {
                 pruner::unpin_entry(p.viewer_id, &p.name);
             }
@@ -3840,7 +3868,8 @@ pub(crate) fn opt_semibold(ui: &Ui, title: bool) -> Option<imgui::FontStackToken
 
 /// Small rounded chip; the optimizer window's pill primitive. `border` = outlined pill.
 pub(crate) fn opt_chip(ui: &Ui, label: &str, plate: [f32; 4], ink: [f32; 4], border: Option<[f32; 4]>) {
-    let (pad, h) = (8.0, 20.0);
+    let k = zk(ui);
+    let (pad, h) = (8.0 * k, 20.0 * k);
     let ts = ui.calc_text_size(label);
     let p = ui.cursor_screen_pos();
     let w = ts[0] + pad * 2.0;
