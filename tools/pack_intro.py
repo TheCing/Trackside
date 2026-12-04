@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build a custom in-game intro for the Heaven MOD overlay from any video.
+"""Build a custom in-game intro for the Trackside overlay from any video.
 
 Produces two drop-in files that the overlay reads at runtime (no rebuild needed):
 
     intro_full.bin   the video, as a stream of JPEG frames + a small header
     intro_song.ogg   the audio track
 
-Copy both next to ``heaven_overlay.dll`` in the game folder. See docs/custom-intro.md.
+Copy both next to ``trackside.dll`` in the game folder. See docs/custom-intro.md.
 
 Requires Python 3.8+ and ffmpeg, found either on PATH or via the ``imageio-ffmpeg``
 pip package (``pip install imageio-ffmpeg``).
@@ -39,7 +39,7 @@ def find_ffmpeg():
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Build a custom Heaven MOD intro (video + audio).")
+    ap = argparse.ArgumentParser(description="Build a custom Trackside intro (video + audio).")
     ap.add_argument("video", help="source video file")
     ap.add_argument("--out", default=".", help="output folder (default: current directory)")
     ap.add_argument("--res", default="2560x1440", help="frame resolution WxH (default: 2560x1440)")
@@ -95,7 +95,7 @@ def main():
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
-    print("\nDone. Copy both files next to heaven_overlay.dll in the game folder.")
+    print("\nDone. Copy both files next to trackside.dll in the game folder.")
 
 
 if __name__ == "__main__":

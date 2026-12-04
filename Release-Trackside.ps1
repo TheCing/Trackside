@@ -165,12 +165,12 @@ if ($dirty -and -not $Force) {
 # happen, so the bundle silently drifted 33 skills behind before v1.0.7. Verify against the live
 # master.mdb; no-ops with a warning on a machine without the game installed.
 if (-not $SkipBuild) {
-    $refresh = Join-Path $RepoDir 'refresh_skill_data.py'
+    $refresh = Join-Path $RepoDir 'tools/refresh_skill_data.py'
     if (Test-Path -LiteralPath $refresh) {
         & python $refresh --check
         if ($LASTEXITCODE -ne 0) {
             if ($Force) { Write-Host "  (skill data stale — continuing because -Force)" -ForegroundColor Yellow }
-            else { Fail "Bundled skill data is behind master.mdb (see above). Run: python refresh_skill_data.py — then commit and re-run." }
+            else { Fail "Bundled skill data is behind master.mdb (see above). Run: python tools/refresh_skill_data.py — then commit and re-run." }
         }
     }
 }

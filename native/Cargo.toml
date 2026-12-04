@@ -35,7 +35,7 @@ races_on = []
 freecam = []
 # `banner` = the custom title intro player (video + audio replacement of the title
 #   screen). The intro media is local-only — drop intro_full.bin / intro_song.ogg next
-#   to the DLL (build them with pack_intro.py); without them the game starts normally.
+#   to the DLL (build them with tools/pack_intro.py); without them the game starts normally.
 banner = ["dep:jpeg-decoder", "dep:rodio", "dep:windows"]
 
 hachimi = []

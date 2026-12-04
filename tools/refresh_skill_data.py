@@ -5,7 +5,7 @@ Run after every game update — the advisor's skill_data.json / skill_chains.jso
 card_inherent.json are baked into the DLL via include_str!, and skills added by an
 update are invisible to the optimizer until these are refreshed AND the DLL rebuilt.
 
-  python refresh_skill_data.py            # rewrites data/*.json in place
+  python tools/refresh_skill_data.py            # rewrites data/*.json in place
   cd native && cargo build --release      # rebake
 
 Sources (Global master.mdb is plain SQLite; only meta/assets are encrypted):
@@ -19,7 +19,7 @@ import sqlite3
 import sys
 
 MDB = os.path.expandvars(r"%USERPROFILE%\AppData\LocalLow\Cygames\Umamusume\master\master.mdb")
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
 # --check: verify the bundled data matches master.mdb WITHOUT writing. Used as a release guard so a
 # release can never silently ship skill tables that a game update has left behind. Exit 1 = stale.
@@ -134,7 +134,7 @@ def main():
             print("\nBUNDLED SKILL DATA IS STALE — a game update added content the optimizer can't see:")
             for s in STALE:
                 print(f"  {s}")
-            print("\nFix: python refresh_skill_data.py   (then rebuild)")
+            print("\nFix: python tools/refresh_skill_data.py   (then rebuild)")
             sys.exit(1)
         print("bundled data matches master.mdb.")
         return
