@@ -6,7 +6,7 @@
 //!     Champions meeting / Practice room), `htt` (Team Trials results) and `umas` (veteran roster),
 //!     all byte-compatible with horseACT v1.1.4. Works after the game updates that broke the plugin.
 //!   - **CarrotBlender** (qwcan/CarrotBlender) — feeds the decrypted game responses to companion
-//!     overlays (e.g. UmaOverlay-lite). Heaven does this natively in `uma_bridge` (UDP 17229, our own
+//!     overlays (e.g. UmaOverlay-lite). Heaven does this natively in `uma_bridge` (UDP 17230, our own
 //!     AES key/iv, driven by the update-proof DecompressResponse hook — no external plugin needed).
 //!
 //! This module is a thin coordinator: it owns the on/off for the CarrotBlender-style companion feed
