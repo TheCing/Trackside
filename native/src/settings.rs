@@ -120,10 +120,6 @@ pub struct Settings {
     // Use the classic "Controls" rail menu instead of the premium sidebar menu.
     #[serde(default)]
     pub classic_menu: bool,
-    // Reserved feature toggle (full build only); the field is
-    // always present so the JSON stays stable across builds.
-    #[serde(default)]
-    pub oracle: bool,
     // Career Log: persist each training career to <game>/trackside-careers/. Default ON (passive,
     // a few hundred KB per career, no credentials written).
     #[serde(default = "default_true")]
@@ -288,7 +284,6 @@ impl Default for Settings {
             theme_index: 0,
             theme_random: false,
             classic_menu: false,
-            oracle: false,
             career_log: true,
             streamer_mode: false,
             freecam: false,
@@ -794,17 +789,6 @@ pub fn show_energy() -> bool {
 pub fn set_show_energy(on: bool) {
     if let Ok(mut c) = cache().lock() {
         c.show_energy = on;
-        write_file(&c);
-    }
-}
-
-/// Reserved feature toggle, persisted. Module call is full-build only.
-pub fn oracle() -> bool {
-    cache().lock().map(|c| c.oracle).unwrap_or(false)
-}
-pub fn set_oracle(on: bool) {
-    if let Ok(mut c) = cache().lock() {
-        c.oracle = on;
         write_file(&c);
     }
 }

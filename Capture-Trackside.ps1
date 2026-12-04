@@ -6,7 +6,7 @@
     .\Capture-Trackside.ps1 -Tab "Race Director" -Scroll 0,6 -Prefix rd
         -> rd-0.png, rd-6.png (one per scroll depth, cumulative wheel ticks)
     .\Capture-Trackside.ps1 -Tab "" -Prefix win
-        -> menu closed: floating windows only (Race summary, Optimizer, Oracle mocks)
+        -> menu closed: floating windows only (Race summary, Optimizer)
     .\Capture-Trackside.ps1 -Tab "Plugins" -Prefix p -Crop 470,100,470,620 -Jpeg -MaxKB 70
         -> also writes p-0.crop.jpg, cropped and shrunk under 70 KB (a design-canvas image)
     .\Capture-Trackside.ps1 -Tab "" -Prefix rs -Background RaceResults
@@ -29,7 +29,7 @@ param(
   [int]$MaxKB = 70,        # JPEG: lower quality until under this size
   [int]$X = 640, [int]$Y = 400,
   [int]$SettleMs = 4500,
-  [string]$Mock = 'all',       # which panels pose mid-run: all | none | comma list of evoracle,skopt,roomfinder,roomwatch,ttplay,horseact,rsum
+  [string]$Mock = 'all',       # which panels pose mid-run: all | none | comma list of skopt,roomfinder,roomwatch,ttplay,horseact,rsum
   [string]$Background = '',   # game screenshot (png/jpg path, or a name found in -ScreensDir)
   [string]$ScreensDir = 'C:\Users\jptyn\OneDrive\Documents\ShareX\Screenshots\2026-09'
 )
@@ -129,7 +129,7 @@ function Convert-Backdrop([string]$spec, [string]$dir) {
 Get-Process -Name trackside-preview-host -ErrorAction SilentlyContinue | Stop-Process -Force
 if ($Background) { $env:TRACKSIDE_PREVIEW_BG = (Convert-Backdrop $Background $ScreensDir | Select-Object -Last 1) } else { Remove-Item Env:\TRACKSIDE_PREVIEW_BG -ErrorAction SilentlyContinue }
 Start-Sleep -Milliseconds 400
-$allMocks = 'EVORACLE','SKOPT','ROOMFINDER','ROOMWATCH','TTPLAY','HORSEACT','RSUM'
+$allMocks = 'SKOPT','ROOMFINDER','ROOMWATCH','TTPLAY','HORSEACT','RSUM'
 $want = switch ($Mock.ToLower()) { 'all' { $allMocks } 'none' { @() } default { ($Mock -split ',') | ForEach-Object { $_.Trim().ToUpper() } } }
 foreach ($m in $allMocks) { if ($want -contains $m) { Set-Item -Path "Env:TRACKSIDE_${m}_MOCK" -Value '1' } else { Remove-Item "Env:TRACKSIDE_${m}_MOCK" -ErrorAction SilentlyContinue } }
 if ($Tab) { $env:TRACKSIDE_PREVIEW_OPEN = $Tab } else { Remove-Item Env:\TRACKSIDE_PREVIEW_OPEN -ErrorAction SilentlyContinue }

@@ -1030,7 +1030,7 @@ impl ImguiRenderLoop for HeavenOverlay {
         self.toggle_was_down = key_down;
 
         // STREAMER MODE. Everything below this point is a visible sign of Trackside - ambient
-        // windows (GL advisor, Oracle, skill optimizer), the hunter alert, affinity badges, the
+        // windows (skill optimizer, race summary), the hunter alert, affinity badges, the
         // update prompt, the first-launch hint, freecam telemetry, the follow marker and the menu
         // itself. With the menu CLOSED we draw none of it, so a stream shows a stock game.
         //
@@ -4377,8 +4377,7 @@ fn draw_uma_extract(ui: &Ui) {
 }
 
 /// Post-race summary window. Finish order down the left, stats across, skill triggers under any
-/// runner you click. Same scaffold as the Oracle window: floating, remembered position, no title
-/// bar, plated close.
+/// runner you click. Floating, remembered position, no title bar, plated close.
 fn draw_race_summary_window(ui: &Ui) {
     use crate::race_summary as rs;
     let Some(sum) = rs::current() else {

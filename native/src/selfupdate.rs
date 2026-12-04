@@ -29,7 +29,7 @@ const IS_DEV_BUILD: bool = option_env!("TRACKSIDE_DEV").is_some();
 // ── update channels ──────────────────────────────────────────────────────────────────
 // The channel is baked in AT BUILD TIME (`TRACKSIDE_CHANNEL=private`), deliberately NOT a setting.
 // A user-flippable switch would let one misclick point a private install at the public repo and
-// stage the Oracle-less public DLL over it — the exact clobber Deploy-Trackside.ps1 exists to stop.
+// stage the public DLL over it — the exact clobber Deploy-Trackside.ps1 exists to stop.
 //
 // A public build passes none of these env vars, so every const below is the public default and the
 // behaviour is bit-for-bit what it was before channels existed.
@@ -61,7 +61,7 @@ const UPDATE_TOKEN: Option<&str> = option_env!("TRACKSIDE_UPDATE_TOKEN");
 
 /// Marker string that MUST be present in a downloaded private-channel DLL, else we refuse to stage
 /// it (see `sentinel_ok`). Supplied at build time rather than written as a literal here on purpose:
-/// the public release script aborts if the published DLL contains the Oracle marker, so the public
+/// the public release script aborts if the published DLL contains the private marker, so the public
 /// binary must never carry that string — and with `option_env!` it simply doesn't.
 const UPDATE_SENTINEL: Option<&str> = option_env!("TRACKSIDE_UPDATE_SENTINEL");
 
@@ -120,7 +120,7 @@ fn asset_url(rel: &Value, want: &str) -> String {
 
 /// Runtime feature-loss guard, the in-game twin of Deploy-Trackside.ps1's check: on the private
 /// channel a downloaded DLL must contain the sentinel, otherwise it isn't a private build and
-/// staging it would silently drop Event Oracle. Always true on the public channel.
+/// staging it would silently drop the private features. Always true on the public channel.
 fn sentinel_ok(bytes: &[u8]) -> bool {
     let Some(marker) = UPDATE_SENTINEL else { return !IS_PRIVATE_CHANNEL };
     if !IS_PRIVATE_CHANNEL {
@@ -187,7 +187,7 @@ pub fn is_busy() -> bool {
 /// Any semver suffix is stripped before comparing, so the PRIVATE build's `1.0.6+p` compares
 /// EQUAL to the public `1.0.6` rather than parsing to 0. That matters: a trailing-garbage parse
 /// used to yield `(1,0,0)`, which made every public release look newer than the private build and
-/// would have offered private users the Oracle-less public DLL.
+/// would have offered private users the public DLL.
 fn parse_ver(s: &str) -> (u32, u32, u32) {
     let s = s.trim().trim_start_matches('v');
     // Drop build metadata ("+p") and any pre-release tail ("-rc1") — neither affects precedence here.
@@ -302,7 +302,7 @@ pub fn check(force: bool) {
 fn run_check(force: bool) {
     // Local dev builds never update, and a private build with no channel credentials disables
     // itself rather than falling back to the public repo (that fallback would stage the
-    // Oracle-less public DLL over a private install).
+    // public DLL over a private install).
     if let Some(why) = update_block() {
         clear_pending();
         return set_status(why);
@@ -465,7 +465,7 @@ fn stage_and_restart(dll_url: &str, tag: &str) {
         return set_status("Download failed: not a valid DLL");
     }
     // Feature-loss guard: never stage a private-channel DLL that lacks the sentinel. Cheap
-    // insurance against a mis-published asset costing someone their Event Oracle build.
+    // insurance against a mis-published asset costing someone their private build.
     if !sentinel_ok(&bytes) {
         return set_status("Update rejected: that build is missing private features");
     }

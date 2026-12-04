@@ -16,9 +16,8 @@
     game is open (use -Kill to close it first). It can optionally relaunch the
     game for you with -Launch.
 
-    Game-folder resolution matches Toggle-TracksideStack.ps1 and shares the same
-    remembered-path file (.uma-gamedir.txt), so if you've used the toggler the
-    path is already known.
+    The game folder is remembered in .uma-gamedir.txt at the repo root after the
+    first run.
 
 .PARAMETER GameDir
     Explicit game folder (where UmamusumePrettyDerby.exe lives). If omitted, the
@@ -185,7 +184,7 @@ if (-not (Test-Path -LiteralPath $dllPath)) {
     Fail "Build succeeded but $DllName not found at $dllPath."
 }
 
-# --- resolve the game folder (shares Toggle-TracksideStack's remembered path) ---
+# --- resolve the game folder (remembered in .uma-gamedir.txt) ---
 $configFile = Join-Path $repoDir '.uma-gamedir.txt'
 $resolved = $null
 $how = ''
@@ -234,8 +233,8 @@ if ($proc) {
 }
 
 # --- deploy (GUARDED) --------------------------------------------------------
-# NEVER raw-copy. The install may be running the PRIVATE build (Event Oracle), and a
-# build from `main` copied over it silently drops that feature with no undo — the exact
+# NEVER raw-copy. The install may be running the PRIVATE build, and a
+# build from `main` copied over it silently drops its features with no undo — the exact
 # failure Deploy-Trackside.ps1 exists to prevent. So route the copy through that guard
 # (feature-loss check + trackside.dll.prev backup + provenance stamp). If the guard script
 # isn't present, apply the SAME sentinel rule inline so it can never be bypassed.
@@ -257,9 +256,9 @@ if (Test-Path -LiteralPath $deployScript) {
         Fail "guarded deploy refused: $_"
     }
 } else {
-    # Same rule as Deploy-Trackside.ps1, inline: refuse to replace an Oracle-having install
+    # Same rule as Deploy-Trackside.ps1, inline: refuse to replace a private install
     # with a build that lacks it, and always leave a .prev backup.
-    $ORACLE_SENTINEL = 'event_oracle'
+    $PRIVATE_MARKER = 'event_oracle'   # legacy marker name, present in every private build
     function Test-DllHas([string]$path, [string]$needle) {
         if (-not (Test-Path -LiteralPath $path)) { return $false }
         $bytes = [System.IO.File]::ReadAllBytes($path)
@@ -267,13 +266,13 @@ if (Test-Path -LiteralPath $deployScript) {
         return $text.IndexOf($needle, [System.StringComparison]::Ordinal) -ge 0
     }
     $dest = Join-Path $GameDir $DllName
-    if ((Test-DllHas $dest $ORACLE_SENTINEL) -and -not (Test-DllHas $dllPath $ORACLE_SENTINEL)) {
+    if ((Test-DllHas $dest $PRIVATE_MARKER) -and -not (Test-DllHas $dllPath $PRIVATE_MARKER)) {
         Write-Host ""
         Write-Host "  REFUSING TO DEPLOY." -ForegroundColor Red
-        Write-Host "  The installed DLL HAS Event Oracle; this build (branch '$branch') does NOT." -ForegroundColor Red
-        Write-Host "  Build from 'trackside-private', or deploy on purpose with:" -ForegroundColor Yellow
+        Write-Host "  The installed DLL is a private build; this build (branch '$branch') is not." -ForegroundColor Red
+        Write-Host "  Build from the private branch, or deploy on purpose with:" -ForegroundColor Yellow
         Write-Host "      .\Deploy-Trackside.ps1 -Force" -ForegroundColor Yellow
-        Fail "deploy blocked: would drop Event Oracle."
+        Fail "deploy blocked: would replace a private build."
     }
     if (Test-Path -LiteralPath $dest) { Copy-Item -LiteralPath $dest -Destination "$dest.prev" -Force }
     Copy-Item -LiteralPath $dllPath -Destination $dest -Force

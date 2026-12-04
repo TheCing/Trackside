@@ -8,7 +8,7 @@
 
     Order of operations:
       1. GUARDS   - clean tree, no TRACKSIDE_DEV in the environment, and (after building)
-                    the public DLL must NOT contain the Event Oracle sentinel. That last
+                    the public DLL must NOT contain the private build marker. That last
                     check is the important one: it makes it impossible to publish the
                     private build by accident.
       2. BUILD    - native default            -> trackside.dll
@@ -75,7 +75,7 @@ $ErrorActionPreference = 'Stop'
 $RepoDir   = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 $NativeDir = Join-Path $RepoDir 'native'
 $ProxyDir  = Join-Path $RepoDir 'proxy'
-$ORACLE_SENTINEL = 'event_oracle'   # present ONLY in private builds
+$PRIVATE_MARKER = 'event_oracle'   # present ONLY in private builds (a legacy marker name)
 
 function Fail($m) { Write-Host "  ERROR: $m" -ForegroundColor Red; exit 1 }
 
@@ -286,11 +286,11 @@ foreach ($f in 'trackside.dll','trackside_hh.dll','version.dll','trackside_versi
 Step "Public-build verification"
 foreach ($f in 'trackside.dll','trackside_hh.dll') {
     $p = Join-Path $StageDir $f
-    if (Test-DllHas $p $ORACLE_SENTINEL) {
-        Fail "$f contains the Event Oracle sentinel — that's the PRIVATE build. Refusing to package a public release. (Are you on '$branch' instead of a public branch?)"
+    if (Test-DllHas $p $PRIVATE_MARKER) {
+        Fail "$f contains the private build marker — that's the PRIVATE build. Refusing to package a public release. (Are you on '$branch' instead of a public branch?)"
     }
 }
-Write-Host "  both DLLs are Oracle-free (safe to publish)." -ForegroundColor Green
+Write-Host "  both DLLs are public builds (safe to publish)." -ForegroundColor Green
 
 # --- hashes ------------------------------------------------------------------
 Step "Hashes (FNV-1a/64 — the updater's hotfix check)"
@@ -418,8 +418,8 @@ if ($existing) {
 # --- dev-only diagnostics must never ship ------------------------------------
 # Fire method invokes an arbitrary 0-arg game method on a live instance - a debugging instrument,
 # not a user feature. It is compile-gated behind the `devtools` cargo feature, but a flag is only
-# as good as the person setting it, so this reads the staged BINARY (the same shape as the Oracle
-# checks, and for the same reason: a build-flag misunderstanding cannot defeat a grep of the DLL).
+# as good as the person setting it, so this reads the staged BINARY (the same shape as the private
+# marker check, and for the same reason: a build-flag misunderstanding cannot defeat a grep of the DLL).
 foreach ($f in 'trackside.dll','trackside_hh.dll') {
     $p = Join-Path $StageDir $f
     if ((Test-Path -LiteralPath $p) -and ((Test-DllHas $p '##firemethod') -or (Test-DllHas $p 'screen probe done'))) {
