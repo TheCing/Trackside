@@ -264,7 +264,7 @@ fn json_str(s: &str) -> String {
 }
 
 /// Enumerate loaded UnityEngine.Sprite objects and record, per atlas texture, each sprite's name +
-/// textureRect — so slice_atlas.py can cut NAMED individual icons out of the dumped atlas .rgba
+/// textureRect — so an offline slicer can cut NAMED individual icons out of the dumped atlas .rgba
 /// instead of blind alpha-islands. textureRect is read via runtime_invoke (boxed Rect, unboxed at
 /// +0x10) to avoid the raw 16-byte struct-return ABI; get_texture is a plain pointer getter. Writes a
 /// manifest to _dump/sprites_manifest.json. Main-thread only (boxing allocates) — called from pump().
