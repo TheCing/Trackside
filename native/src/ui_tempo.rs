@@ -75,6 +75,8 @@ unsafe extern "C" fn update_hook(update_type: i32, mut dt: f32, mut idt: f32, mi
     crate::reset_run::poll(); // Reset Run: give-up + next career (main thread; no-op if idle) // soft-reset main-thread execution point (guarded, no-op if idle)
     crate::crashlog::step("tween:affinity-pump");
     crate::affinity::poll(); // affinity-badge "is a dialog open" gate sample
+    crate::crashlog::step("tween:energy-pump");
+    crate::energy_counter::poll(); // energy-counter visibility + auto-anchor projection
     crate::crashlog::step("tween:pruner-pump");
     crate::pruner::pump(); // follower-pruner reads/removals (main thread; guarded, no-op if idle)
     crate::crashlog::step("tween:roomfinder-pump");

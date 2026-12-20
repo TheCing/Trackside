@@ -284,6 +284,13 @@ pub fn spawn() {
             log(&format!("affinity: {r}"));
             crate::diag::record_install("affinity", &r);
         }
+        // JP-style current / max energy counter anchored over the career energy bar.
+        // Read-only hooks on SingleModeMainViewHpGauge + PartsSingleModeCommonHeader.
+        {
+            let r = crate::energy_counter::install();
+            log(&format!("energy counter: {r}"));
+            crate::diag::record_install("energy counter", &r);
+        }
 
         // Soft reset (GameSystem.SoftwareReset) — reload to title without killing the process.
         // Resolved by name; fired from the overlay via reset::request(), executed on the main-thread

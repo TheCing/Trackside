@@ -95,6 +95,9 @@ Full guide: [race-director.md](race-director.md).
   it is on. Your menu key still opens the menu so you can turn it back off.
 - **Affinity numbers** show the exact succession affinity on the Legacy Select screen, for the pair
   and for each parent. Drag the numbers anywhere and resize them.
+- **Energy counter** shows JP-style `<current> / <max>` energy numbers anchored directly over the
+  career energy bar. Tracks training hover previews, drain countdowns, Wit recovery, events,
+  Rest/Recreation, and max energy changes. Drag to adjust alignment or resize it.
 - **Intro video** plays your own video when the game starts. See
   [custom-intro.md](custom-intro.md).
 
