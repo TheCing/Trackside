@@ -851,8 +851,10 @@ impl ImguiRenderLoop for HeavenOverlay {
         // mouse so clicks move the badge instead of the game UI underneath. Same for the Skill
         // Optimizer window: it floats over the game's skill screen, and a click on APPLY must not
         // fall through to the shop list underneath.
-        let over_ui =
-            self.show || crate::affinity::edit_mode() || crate::skill_advisor::window_open();
+        let over_ui = self.show
+            || crate::affinity::edit_mode()
+            || crate::energy_counter::edit_mode()
+            || crate::skill_advisor::window_open();
         let mouse = over_ui && io.want_capture_mouse;
         // Keyboard capture is deliberately NOT ORed in for every floating window. hudhook's
         // WndProc blocks ALL messages on this one flag, so a focused text field made the game deaf
@@ -1053,6 +1055,9 @@ impl ImguiRenderLoop for HeavenOverlay {
 
         // Legacy Select affinity numbers — anchored on the game UI, menu open or not.
         crate::affinity::draw_badges_panel(ui);
+
+        // JP-style career energy counter — anchored over Global's energy bar, menu open or not.
+        crate::energy_counter::draw_overlay(ui);
 
 
         // Freecam mouse zoom — works even with the panel hidden (drag/keys are polled in
@@ -1929,6 +1934,9 @@ impl HeavenOverlay {
                                         Ctrl::Custom(Custom::Affinity) => {
                                             crate::affinity::draw_tt_panel(ui, cw);
                                         }
+                                        Ctrl::Custom(Custom::EnergyCounter) => {
+                                            crate::energy_counter::draw_menu_panel(ui, cw);
+                                        }
                                         #[allow(unreachable_patterns)]
                                         Ctrl::Custom(_) => {}
                                     }
@@ -2278,6 +2286,10 @@ impl HeavenOverlay {
                                     Ctrl::Custom(Custom::Affinity) => {
                                         let w = ui.content_region_avail()[0].max(180.0);
                                         crate::affinity::draw_tt_panel(ui, w);
+                                    }
+                                    Ctrl::Custom(Custom::EnergyCounter) => {
+                                        let w = ui.content_region_avail()[0].max(180.0);
+                                        crate::energy_counter::draw_menu_panel(ui, w);
                                     }
                                     #[allow(unreachable_patterns)]
                                     Ctrl::Custom(_) => {}

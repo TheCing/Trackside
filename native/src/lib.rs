@@ -23,6 +23,7 @@ mod clipboard;
 mod crashlog;
 mod data;
 mod diag;
+mod energy_counter;
 mod loadprof;
 mod hachimi_compat;
 #[cfg(feature = "freecam")]
@@ -137,6 +138,7 @@ impl HeavenOverlay {
         horseact::mock_for_preview();
         race_summary::mock_for_preview();
         ttplay::mock_for_preview();
+        energy_counter::mock_for_preview();
         HeavenOverlay::new()
     }
 }

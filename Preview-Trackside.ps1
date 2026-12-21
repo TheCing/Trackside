@@ -42,7 +42,7 @@ param(
     [switch]$NoBanner,
     [string]$Features = '',
     # Open a window prepopulated with fabricated data for visual iteration (no game needed).
-    # One of: 'skopt' (Skill Optimizer), 'roomfinder', 'roomwatch', 'ttplay', 'horseact', 'rsum', 'all'. Empty = none.
+    # One of: 'skopt' (Skill Optimizer), 'roomfinder', 'roomwatch', 'ttplay', 'horseact', 'rsum', 'energy', 'all'. Empty = none.
     [string]$Mock = '',
     [string]$Background = '',   # draw the overlay over a game screenshot (path, or a name in Night's ShareX folder)
     # Open the menu on this tab at start (e.g. 'Automation'), so a capture needs no clicking.
@@ -106,6 +106,7 @@ if ($Mock -eq 'roomwatch'  -or $Mock -eq 'all') { $env:TRACKSIDE_ROOMWATCH_MOCK 
 if ($Mock -eq 'ttplay'     -or $Mock -eq 'all') { $env:TRACKSIDE_TTPLAY_MOCK = '1' }
 if ($Mock -eq 'horseact'   -or $Mock -eq 'all') { $env:TRACKSIDE_HORSEACT_MOCK = '1' }
 if ($Mock -eq 'rsum'       -or $Mock -eq 'all') { $env:TRACKSIDE_RSUM_MOCK = '1' }
+if ($Mock -eq 'energy'     -or $Mock -eq 'all') { $env:TRACKSIDE_ENERGY_MOCK = '1' }
 if ($OpenTab) { $env:TRACKSIDE_PREVIEW_OPEN = $OpenTab; Write-Host "  Opens on tab: $OpenTab" -ForegroundColor Magenta }
 if ($Background) {
     # Capture-Trackside.ps1 owns the png->raw conversion; borrow it rather than keep two copies.

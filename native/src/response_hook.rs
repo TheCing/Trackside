@@ -348,6 +348,11 @@ fn parse_chara(bytes: &[u8]) {
             info.has_fast_learner
         ));
         crate::skill_advisor::set_chara_info(info);
+        let vital = i32_field(ci, "vital");
+        let max_vital = i32_field(ci, "max_vital");
+        if max_vital > 0 {
+            crate::energy_counter::note_packet_vital(vital, max_vital);
+        }
         return;
     }
 }

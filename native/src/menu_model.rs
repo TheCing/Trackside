@@ -81,6 +81,7 @@ pub enum Custom {
     UmaExtract,      // Veterans data.json export (UmaExtractor format) — button + live status
     IconDump,        // In-process icon ripper — button + live status (About → Diagnostics)
     Affinity,        // Legacy Select succession-affinity numbers — enable + drag-to-place + size
+    EnergyCounter,   // Career JP-style current / max energy numbers anchored over the energy bar
     Intro,           // intro status + replay button
     Updates,         // version + check/pull/releases
     AboutLayout,     // centered / dock side / toggle-key rebind / classic-menu toggle
@@ -110,6 +111,7 @@ impl Custom {
             Custom::UmaExtract => "ui:umaextract",
             Custom::IconDump => "ui:icondump",
             Custom::Affinity => "ui:affinity",
+            Custom::EnergyCounter => "ui:energycounter",
             Custom::Intro => "ui:intro",
             Custom::Updates => "ui:updates",
             Custom::AboutLayout => "ui:aboutlayout",
@@ -461,6 +463,12 @@ pub fn model() -> Vec<Tab> {
         icon: '\u{E8C9}',
         blurb: "Show the exact succession affinity on the Legacy Select screen.",
         controls: vec![Ctrl::Custom(Custom::Affinity)],
+    });
+    interface.push(Section {
+        title: "Energy counter",
+        icon: '\u{E945}',
+        blurb: "Show JP-style current / max energy numbers anchored over the career energy bar.",
+        controls: vec![Ctrl::Custom(Custom::EnergyCounter)],
     });
     #[cfg(feature = "banner")]
     interface.push(Section {
