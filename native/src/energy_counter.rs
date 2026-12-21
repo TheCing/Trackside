@@ -11,7 +11,7 @@
 
 use core::ffi::c_void;
 use std::cell::Cell;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU32, AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Instant;
 
@@ -25,7 +25,7 @@ const DUR_EXEC: f32 = 0.33; // SingleModeMainViewHpGauge.GAUGE_EXEC_ANIMATION_DU
 
 const DEFAULT_SIZE: f32 = 1.0;
 const DEFAULT_OFFSET_X: f32 = 0.0;
-const DEFAULT_OFFSET_Y: f32 = 0.009; // straddle the bottom rim of the energy bar capsule
+const DEFAULT_OFFSET_Y: f32 = 0.0; // centered directly on the energy bar capsule
 const DEFAULT_FALLBACK_X: f32 = 0.485;
 const DEFAULT_FALLBACK_Y: f32 = 0.145;
 
@@ -35,10 +35,17 @@ fn log(msg: &str) {
 
 // ── State machine (IL2CPP-free for unit testing) ────────────────────────────────
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PreviewTone {
+    Normal = 0,
+    Loss = 1, // blue (training drains energy)
+    Gain = 2, // orange (training recovers energy)
+}
+
 #[derive(Debug, Clone, Copy)]
 enum DisplayMode {
     Idle,
-    Preview { target: i32 },
+    Preview { target: i32, tone: PreviewTone },
     Animating { from: f32, to: f32, started: Instant, duration_s: f32 },
 }
 
@@ -85,12 +92,49 @@ impl EnergyState {
     fn on_preview(&mut self, before_hp: i32, after_hp: i32) {
         self.actual_hp = before_hp.clamp(0, self.max_hp);
         self.initialized = true;
-        if after_hp != before_hp {
+        if after_hp < before_hp {
             self.mode = DisplayMode::Preview {
                 target: after_hp.clamp(0, self.max_hp),
+                tone: PreviewTone::Loss,
+            };
+        } else if after_hp > before_hp {
+            self.mode = DisplayMode::Preview {
+                target: after_hp.clamp(0, self.max_hp),
+                tone: PreviewTone::Gain,
             };
         } else {
             self.mode = DisplayMode::Idle;
+        }
+    }
+
+    fn on_play5_values(
+        &mut self,
+        before: i32,
+        after: i32,
+        main: i32,
+        pre: i32,
+        heal: i32,
+        now: Instant,
+        tempo: f32,
+    ) {
+        if pre > main && pre > 0 && heal <= main {
+            // Training drain preview: `pre` is before-HP, `main` is after-HP.
+            self.actual_hp = pre.clamp(0, self.max_hp);
+            self.initialized = true;
+            self.mode = DisplayMode::Preview {
+                target: main.clamp(0, self.max_hp),
+                tone: PreviewTone::Loss,
+            };
+        } else if heal > main || (heal > 0 && heal >= self.max_hp && main >= self.max_hp) {
+            // Training recovery preview (Wit, including full-energy Wit staying orange at max).
+            self.actual_hp = main.clamp(0, self.max_hp);
+            self.initialized = true;
+            self.mode = DisplayMode::Preview {
+                target: heal.clamp(0, self.max_hp),
+                tone: PreviewTone::Gain,
+            };
+        } else {
+            self.on_play_value(before, after, now, tempo);
         }
     }
 
@@ -133,8 +177,11 @@ impl EnergyState {
         self.max_hp = m;
         self.actual_hp = self.actual_hp.clamp(0, m);
         self.initialized = true;
-        if let DisplayMode::Preview { target } = self.mode {
-            self.mode = DisplayMode::Preview { target: target.clamp(0, m) };
+        if let DisplayMode::Preview { target, tone } = self.mode {
+            self.mode = DisplayMode::Preview {
+                target: target.clamp(0, m),
+                tone,
+            };
         }
     }
 
@@ -144,22 +191,29 @@ impl EnergyState {
         }
     }
 
-    fn displayed_at(&mut self, now: Instant) -> (i32, i32) {
+    fn displayed_with_tone(&mut self, now: Instant) -> (i32, i32, PreviewTone) {
         match self.mode {
-            DisplayMode::Idle => (self.actual_hp, self.max_hp),
-            DisplayMode::Preview { target } => (target.clamp(0, self.max_hp), self.max_hp),
+            DisplayMode::Idle => (self.actual_hp, self.max_hp, PreviewTone::Normal),
+            DisplayMode::Preview { target, tone } => {
+                (target.clamp(0, self.max_hp), self.max_hp, tone)
+            }
             DisplayMode::Animating { from, to, started, duration_s } => {
                 let t = (now.saturating_duration_since(started).as_secs_f32() / duration_s).clamp(0.0, 1.0);
                 if t >= 1.0 {
                     self.mode = DisplayMode::Idle;
-                    (self.actual_hp, self.max_hp)
+                    (self.actual_hp, self.max_hp, PreviewTone::Normal)
                 } else {
                     let e = 1.0 - (1.0 - t).powi(3);
                     let v = (from + (to - from) * e).round() as i32;
-                    (v.clamp(0, self.max_hp), self.max_hp)
+                    (v.clamp(0, self.max_hp), self.max_hp, PreviewTone::Normal)
                 }
             }
         }
+    }
+
+    fn displayed_at(&mut self, now: Instant) -> (i32, i32) {
+        let (cur, max, _) = self.displayed_with_tone(now);
+        (cur, max)
     }
 }
 
@@ -199,14 +253,12 @@ fn cfg_path() -> std::path::PathBuf {
 }
 
 static ENABLED: AtomicBool = AtomicBool::new(true);
-static EDIT: AtomicBool = AtomicBool::new(false);
 static SIZE_BITS: AtomicU32 = AtomicU32::new(0x3f80_0000); // 1.0f32
 static OFFSET_X_BITS: AtomicU32 = AtomicU32::new(0);
 static OFFSET_Y_BITS: AtomicU32 = AtomicU32::new(0x3c13_74bc); // ~0.009f32
 static FALLBACK_X_BITS: AtomicU32 = AtomicU32::new(0x3ef8_51ec); // ~0.485f32
 static FALLBACK_Y_BITS: AtomicU32 = AtomicU32::new(0x3e14_7ae1); // ~0.145f32
 static CFG_LOADED: AtomicBool = AtomicBool::new(false);
-static RESET_WIN_POS: AtomicBool = AtomicBool::new(false);
 
 #[inline]
 fn f_load(a: &AtomicU32) -> f32 {
@@ -259,15 +311,7 @@ pub fn set_enabled(on: bool) {
 }
 
 pub fn edit_mode() -> bool {
-    EDIT.load(Ordering::Relaxed)
-}
-
-pub fn set_edit_mode(on: bool) {
-    load_cfg();
-    EDIT.store(on, Ordering::Relaxed);
-    if !on {
-        save_cfg();
-    }
+    false
 }
 
 pub fn size() -> f32 {
@@ -278,17 +322,6 @@ pub fn size() -> f32 {
 pub fn set_size(sz: f32) {
     load_cfg();
     f_store(&SIZE_BITS, sz.clamp(0.5, 2.5));
-    save_cfg();
-}
-
-pub fn reset_position() {
-    load_cfg();
-    f_store(&OFFSET_X_BITS, DEFAULT_OFFSET_X);
-    f_store(&OFFSET_Y_BITS, DEFAULT_OFFSET_Y);
-    f_store(&FALLBACK_X_BITS, DEFAULT_FALLBACK_X);
-    f_store(&FALLBACK_Y_BITS, DEFAULT_FALLBACK_Y);
-    f_store(&SIZE_BITS, DEFAULT_SIZE);
-    RESET_WIN_POS.store(true, Ordering::Relaxed);
     save_cfg();
 }
 
@@ -338,9 +371,17 @@ pub fn mock_for_preview() {
 
 // ── IL2CPP classes, offsets, and cached method pointers ─────────────────────────
 
+const BAR_CENTER_X_PX: f32 = 3.2;
+const BAR_JP_OFFSET_Y_PX: f32 = -27.0;
+
 static K_HP_GAUGE: AtomicUsize = AtomicUsize::new(0);
 static K_COMMON_HEADER: AtomicUsize = AtomicUsize::new(0);
 static K_UI_MGR: AtomicUsize = AtomicUsize::new(0);
+static K_GO: AtomicUsize = AtomicUsize::new(0);
+static K_RT: AtomicUsize = AtomicUsize::new(0);
+static K_TEXT: AtomicUsize = AtomicUsize::new(0);
+static K_TEXT_COMMON: AtomicUsize = AtomicUsize::new(0);
+static K_CANVAS: AtomicUsize = AtomicUsize::new(0);
 
 static OFF_CACHED_PTR: AtomicUsize = AtomicUsize::new(0x10);
 static OFF_HP: AtomicUsize = AtomicUsize::new(0);
@@ -348,8 +389,35 @@ static OFF_MAX_HP: AtomicUsize = AtomicUsize::new(0);
 static OFF_IS_IN: AtomicUsize = AtomicUsize::new(0);
 static OFF_HP_GAUGE_FLASH: AtomicUsize = AtomicUsize::new(0);
 static OFF_PROG_BAR_MAIN: AtomicUsize = AtomicUsize::new(0);
+static OFF_HP_SORT_LAYER: AtomicUsize = AtomicUsize::new(0);
+static OFF_HP_SORT_ORDER: AtomicUsize = AtomicUsize::new(0);
 static OFF_HEADER_CANVAS: AtomicUsize = AtomicUsize::new(0);
+static OFF_HDR_YM_TEXT: AtomicUsize = AtomicUsize::new(0);
 static OFF_UI_BLIT_CAM: AtomicUsize = AtomicUsize::new(0);
+
+// Native Unity UI Text instance tracking (accessed only on Unity's main thread inside poll()).
+static NATIVE_ACTIVE: AtomicBool = AtomicBool::new(false);
+static NATIVE_IS_TC: AtomicBool = AtomicBool::new(false);
+static NATIVE_HEADER: AtomicUsize = AtomicUsize::new(0);
+static NATIVE_GO: AtomicUsize = AtomicUsize::new(0);
+static NATIVE_TF: AtomicUsize = AtomicUsize::new(0);
+// [0..8] = pure white outline clones, [8] = rich-text foreground clone.
+static NATIVE_TEXTS: [AtomicUsize; 9] = [
+    AtomicUsize::new(0),
+    AtomicUsize::new(0),
+    AtomicUsize::new(0),
+    AtomicUsize::new(0),
+    AtomicUsize::new(0),
+    AtomicUsize::new(0),
+    AtomicUsize::new(0),
+    AtomicUsize::new(0),
+    AtomicUsize::new(0),
+];
+static NATIVE_LAST_CUR: AtomicI32 = AtomicI32::new(-1);
+static NATIVE_LAST_MAX: AtomicI32 = AtomicI32::new(-1);
+static NATIVE_LAST_FS: AtomicI32 = AtomicI32::new(-1);
+static NATIVE_LAST_TONE: AtomicI32 = AtomicI32::new(-1);
+static NATIVE_REAPPLY_FRAMES: AtomicI32 = AtomicI32::new(0);
 
 // Method pointers + MethodInfo* (for direct calls on the main thread).
 static M_COMP_GET_GO_FN: AtomicUsize = AtomicUsize::new(0);
@@ -375,6 +443,87 @@ static M_CAM_RECT_MI: AtomicUsize = AtomicUsize::new(0);
 static M_IS_DLG_FN: AtomicUsize = AtomicUsize::new(0);
 static M_IS_DLG_MI: AtomicUsize = AtomicUsize::new(0);
 static M_FIND_OBJECTS_MI: AtomicUsize = AtomicUsize::new(0);
+static M_OBJ_INSTANTIATE_MI: AtomicUsize = AtomicUsize::new(0);
+static M_GO_GET_COMP_MI: AtomicUsize = AtomicUsize::new(0);
+
+// Native Unity UI creation & update method handles.
+static M_GO_CTOR_MI: AtomicUsize = AtomicUsize::new(0);
+static M_GO_ADD_COMP_MI: AtomicUsize = AtomicUsize::new(0);
+static M_GO_SET_ACTIVE_FN: AtomicUsize = AtomicUsize::new(0);
+static M_GO_SET_ACTIVE_MI: AtomicUsize = AtomicUsize::new(0);
+static M_GO_GET_LAYER_FN: AtomicUsize = AtomicUsize::new(0);
+static M_GO_GET_LAYER_MI: AtomicUsize = AtomicUsize::new(0);
+static M_GO_SET_LAYER_FN: AtomicUsize = AtomicUsize::new(0);
+static M_GO_SET_LAYER_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TF_SET_PARENT_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TF_SET_PARENT_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TF_LAST_SIBLING_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TF_LAST_SIBLING_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TF_SET_POS_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TF_SET_POS_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TF_GET_LPOS_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TF_GET_LPOS_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TF_SET_LPOS_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TF_SET_LPOS_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TF_SET_LSCALE_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TF_SET_LSCALE_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TF_GET_LSCALE_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TF_GET_LSCALE_MI: AtomicUsize = AtomicUsize::new(0);
+static M_RT_ANCHOR_MIN_FN: AtomicUsize = AtomicUsize::new(0);
+static M_RT_ANCHOR_MIN_MI: AtomicUsize = AtomicUsize::new(0);
+static M_RT_ANCHOR_MAX_FN: AtomicUsize = AtomicUsize::new(0);
+static M_RT_ANCHOR_MAX_MI: AtomicUsize = AtomicUsize::new(0);
+static M_RT_PIVOT_FN: AtomicUsize = AtomicUsize::new(0);
+static M_RT_PIVOT_MI: AtomicUsize = AtomicUsize::new(0);
+static M_RT_SIZE_DELTA_FN: AtomicUsize = AtomicUsize::new(0);
+static M_RT_SIZE_DELTA_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_TEXT_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_TEXT_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_SIZE_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_SIZE_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_ALIGN_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_ALIGN_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_HOVER_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_HOVER_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_VOVER_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_VOVER_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_RICHTEXT_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TEXT_SET_RICHTEXT_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TC_SET_TEXT_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TC_SET_TEXT_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TC_IGNORE_PARENT_COLOR_FN: AtomicUsize = AtomicUsize::new(0);
+static M_TC_IGNORE_PARENT_COLOR_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TC_SET_MUL_COLOR_MI: AtomicUsize = AtomicUsize::new(0);
+static M_TC_SET_DEF_COLOR_MI: AtomicUsize = AtomicUsize::new(0);
+static M_GRAPHIC_SET_COLOR_MI: AtomicUsize = AtomicUsize::new(0);
+static M_GRAPHIC_SET_RAYCAST_FN: AtomicUsize = AtomicUsize::new(0);
+static M_GRAPHIC_SET_RAYCAST_MI: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_IS_ROOT_FN: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_IS_ROOT_MI: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_GET_ORDER_FN: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_GET_ORDER_MI: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_SET_OVRSORT_FN: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_SET_OVRSORT_MI: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_SET_ORDER_FN: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_SET_ORDER_MI: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_SET_LAYER_FN: AtomicUsize = AtomicUsize::new(0);
+static M_CANVAS_SET_LAYER_MI: AtomicUsize = AtomicUsize::new(0);
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct Vec2 {
+    x: f32,
+    y: f32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct Color {
+    r: f32,
+    g: f32,
+    b: f32,
+    a: f32,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
@@ -565,16 +714,35 @@ unsafe extern "C" fn on_set_value(this: *mut c_void, value: i32, mi: *const c_vo
     }
 }
 
+static LAST_LOG_MAIN: AtomicI32 = AtomicI32::new(i32::MIN);
+static LAST_LOG_PRE: AtomicI32 = AtomicI32::new(i32::MIN);
+static LAST_LOG_HEAL: AtomicI32 = AtomicI32::new(i32::MIN);
+static LAST_LOG_PREV_BEFORE: AtomicI32 = AtomicI32::new(i32::MIN);
+static LAST_LOG_PREV_AFTER: AtomicI32 = AtomicI32::new(i32::MIN);
+
 unsafe extern "C" fn on_preview(this: *mut c_void, before_hp: i32, after_hp: i32, mi: *const c_void) {
+    let valid = is_hp_gauge(this);
+    let depth = PLAY_DEPTH.with(|d| d.get());
+    if valid {
+        PLAY_DEPTH.with(|d| d.set(depth + 1));
+    }
     let t = TR_PREVIEW.load(Ordering::Relaxed);
     if t != 0 {
         let f: unsafe extern "C" fn(*mut c_void, i32, i32, *const c_void) = std::mem::transmute(t);
         f(this, before_hp, after_hp, mi);
     }
-    if !is_hp_gauge(this) {
+    if !valid {
         return;
     }
+    PLAY_DEPTH.with(|d| d.set(depth));
     GAUGE_INST.store(this as usize, Ordering::Relaxed);
+    if before_hp != LAST_LOG_PREV_BEFORE.load(Ordering::Relaxed)
+        || after_hp != LAST_LOG_PREV_AFTER.load(Ordering::Relaxed)
+    {
+        LAST_LOG_PREV_BEFORE.store(before_hp, Ordering::Relaxed);
+        LAST_LOG_PREV_AFTER.store(after_hp, Ordering::Relaxed);
+        crate::tools::debug(&format!("[energy] preview: before={before_hp} after={after_hp}"));
+    }
     if let Ok(mut st) = state().lock() {
         if let Some(m) = read_i32_field(this, &OFF_MAX_HP) {
             if m > 0 {
@@ -586,14 +754,20 @@ unsafe extern "C" fn on_preview(this: *mut c_void, before_hp: i32, after_hp: i32
 }
 
 unsafe extern "C" fn on_play_exec(this: *mut c_void, main: i32, pre: i32, mi: *const c_void) {
+    let valid = is_hp_gauge(this);
+    let depth = PLAY_DEPTH.with(|d| d.get());
+    if valid {
+        PLAY_DEPTH.with(|d| d.set(depth + 1));
+    }
     let t = TR_PLAY_EXEC.load(Ordering::Relaxed);
     if t != 0 {
         let f: unsafe extern "C" fn(*mut c_void, i32, i32, *const c_void) = std::mem::transmute(t);
         f(this, main, pre, mi);
     }
-    if !is_hp_gauge(this) {
+    if !valid {
         return;
     }
+    PLAY_DEPTH.with(|d| d.set(depth));
     GAUGE_INST.store(this as usize, Ordering::Relaxed);
     let tempo = crate::ui_tempo::tempo();
     if let Ok(mut st) = state().lock() {
@@ -691,7 +865,17 @@ unsafe extern "C" fn on_play5(
                     st.on_play_max(m);
                 }
             }
-            st.on_play_value(before, after, Instant::now(), tempo);
+            st.on_play5_values(before, after, main, pre, heal, Instant::now(), tempo);
+        }
+        if (pre > 0 || heal > 0)
+            && (main != LAST_LOG_MAIN.load(Ordering::Relaxed)
+                || pre != LAST_LOG_PRE.load(Ordering::Relaxed)
+                || heal != LAST_LOG_HEAL.load(Ordering::Relaxed))
+        {
+            LAST_LOG_MAIN.store(main, Ordering::Relaxed);
+            LAST_LOG_PRE.store(pre, Ordering::Relaxed);
+            LAST_LOG_HEAL.store(heal, Ordering::Relaxed);
+            log(&format!("play5: before={before} after={after} main={main} pre={pre} heal={heal}"));
         }
     }
 }
@@ -883,6 +1067,8 @@ pub fn install() -> String {
         ("_isIn", &OFF_IS_IN),
         ("_hpGauge", &OFF_HP_GAUGE_FLASH),
         ("_hpGaugeProgressBarMain", &OFF_PROG_BAR_MAIN),
+        ("_defaultHpGaugeSortingLayerName", &OFF_HP_SORT_LAYER),
+        ("_defaultHpGaugeSortingOrder", &OFF_HP_SORT_ORDER),
     ] {
         if let Some(off) = il2cpp::field_offset(k_gauge, name) {
             atom.store(off, Ordering::Relaxed);
@@ -896,6 +1082,9 @@ pub fn install() -> String {
         K_COMMON_HEADER.store(k_hdr as usize, Ordering::Relaxed);
         if let Some(off) = il2cpp::field_offset(k_hdr, "_canvas") {
             OFF_HEADER_CANVAS.store(off, Ordering::Relaxed);
+        }
+        if let Some(off) = il2cpp::field_offset(k_hdr, "_yearMonthHalfText") {
+            OFF_HDR_YM_TEXT.store(off, Ordering::Relaxed);
         }
     } else {
         notes.push("hdr:noclass".into());
@@ -913,17 +1102,55 @@ pub fn install() -> String {
     let k_comp = il2cpp::class("UnityEngine.Component");
     let k_go = il2cpp::class("UnityEngine.GameObject");
     let k_tf = il2cpp::class("UnityEngine.Transform");
+    let k_rt = il2cpp::class("UnityEngine.RectTransform");
+    let k_text = il2cpp::class("UnityEngine.UI.Text");
+    let k_tc = il2cpp::class("Gallop.TextCommon");
+    let k_graphic = il2cpp::class("UnityEngine.UI.Graphic");
     let k_bar = il2cpp::class("AnimateToUnity.Utility.AnProgressBar");
     let k_flash = il2cpp::class("Gallop.FlashPlayer");
     let k_canvas = il2cpp::class("UnityEngine.Canvas");
     let k_cam = il2cpp::class("UnityEngine.Camera");
     let k_dm = il2cpp::class("Gallop.DialogManager");
 
+    K_GO.store(k_go as usize, Ordering::Relaxed);
+    K_RT.store(k_rt as usize, Ordering::Relaxed);
+    K_TEXT.store(k_text as usize, Ordering::Relaxed);
+    K_TEXT_COMMON.store(k_tc as usize, Ordering::Relaxed);
+    K_CANVAS.store(k_canvas as usize, Ordering::Relaxed);
+
     cache_m(k_comp, "get_gameObject", 0, &M_COMP_GET_GO_FN, &M_COMP_GET_GO_MI);
     cache_m(k_comp, "get_transform", 0, &M_COMP_GET_TF_FN, &M_COMP_GET_TF_MI);
     cache_m(k_go, "get_activeInHierarchy", 0, &M_GO_ACTIVE_FN, &M_GO_ACTIVE_MI);
     cache_m(k_go, "get_transform", 0, &M_GO_GET_TF_FN, &M_GO_GET_TF_MI);
+    cache_m(k_go, "SetActive", 1, &M_GO_SET_ACTIVE_FN, &M_GO_SET_ACTIVE_MI);
+    cache_m(k_go, "get_layer", 0, &M_GO_GET_LAYER_FN, &M_GO_GET_LAYER_MI);
+    cache_m(k_go, "set_layer", 1, &M_GO_SET_LAYER_FN, &M_GO_SET_LAYER_MI);
     cache_m(k_tf, "get_position_Injected", 1, &M_TF_GET_POS_FN, &M_TF_GET_POS_MI);
+    cache_m(k_tf, "set_position_Injected", 1, &M_TF_SET_POS_FN, &M_TF_SET_POS_MI);
+    cache_m(k_tf, "get_localPosition_Injected", 1, &M_TF_GET_LPOS_FN, &M_TF_GET_LPOS_MI);
+    cache_m(k_tf, "set_localPosition_Injected", 1, &M_TF_SET_LPOS_FN, &M_TF_SET_LPOS_MI);
+    cache_m(k_tf, "set_localScale_Injected", 1, &M_TF_SET_LSCALE_FN, &M_TF_SET_LSCALE_MI);
+    cache_m(k_tf, "get_lossyScale_Injected", 1, &M_TF_GET_LSCALE_FN, &M_TF_GET_LSCALE_MI);
+    cache_m(k_tf, "SetParent", 2, &M_TF_SET_PARENT_FN, &M_TF_SET_PARENT_MI);
+    cache_m(k_tf, "SetAsLastSibling", 0, &M_TF_LAST_SIBLING_FN, &M_TF_LAST_SIBLING_MI);
+    cache_m(k_rt, "set_anchorMin_Injected", 1, &M_RT_ANCHOR_MIN_FN, &M_RT_ANCHOR_MIN_MI);
+    cache_m(k_rt, "set_anchorMax_Injected", 1, &M_RT_ANCHOR_MAX_FN, &M_RT_ANCHOR_MAX_MI);
+    cache_m(k_rt, "set_pivot_Injected", 1, &M_RT_PIVOT_FN, &M_RT_PIVOT_MI);
+    cache_m(k_rt, "set_sizeDelta_Injected", 1, &M_RT_SIZE_DELTA_FN, &M_RT_SIZE_DELTA_MI);
+    cache_m(k_text, "set_text", 1, &M_TEXT_SET_TEXT_FN, &M_TEXT_SET_TEXT_MI);
+    cache_m(k_text, "set_fontSize", 1, &M_TEXT_SET_SIZE_FN, &M_TEXT_SET_SIZE_MI);
+    cache_m(k_text, "set_alignment", 1, &M_TEXT_SET_ALIGN_FN, &M_TEXT_SET_ALIGN_MI);
+    cache_m(k_text, "set_horizontalOverflow", 1, &M_TEXT_SET_HOVER_FN, &M_TEXT_SET_HOVER_MI);
+    cache_m(k_text, "set_verticalOverflow", 1, &M_TEXT_SET_VOVER_FN, &M_TEXT_SET_VOVER_MI);
+    cache_m(k_text, "set_supportRichText", 1, &M_TEXT_SET_RICHTEXT_FN, &M_TEXT_SET_RICHTEXT_MI);
+    cache_m(k_tc, "set_text", 1, &M_TC_SET_TEXT_FN, &M_TC_SET_TEXT_MI);
+    cache_m(k_tc, "set_IsIgnoreParentColor", 1, &M_TC_IGNORE_PARENT_COLOR_FN, &M_TC_IGNORE_PARENT_COLOR_MI);
+    cache_m(k_graphic, "set_raycastTarget", 1, &M_GRAPHIC_SET_RAYCAST_FN, &M_GRAPHIC_SET_RAYCAST_MI);
+    cache_m(k_canvas, "get_isRootCanvas", 0, &M_CANVAS_IS_ROOT_FN, &M_CANVAS_IS_ROOT_MI);
+    cache_m(k_canvas, "get_sortingOrder", 0, &M_CANVAS_GET_ORDER_FN, &M_CANVAS_GET_ORDER_MI);
+    cache_m(k_canvas, "set_overrideSorting", 1, &M_CANVAS_SET_OVRSORT_FN, &M_CANVAS_SET_OVRSORT_MI);
+    cache_m(k_canvas, "set_sortingOrder", 1, &M_CANVAS_SET_ORDER_FN, &M_CANVAS_SET_ORDER_MI);
+    cache_m(k_canvas, "set_sortingLayerName", 1, &M_CANVAS_SET_LAYER_FN, &M_CANVAS_SET_LAYER_MI);
     cache_m(k_bar, "get_Component", 0, &M_BAR_GET_COMP_FN, &M_BAR_GET_COMP_MI);
     cache_m(k_flash, "get_Root", 0, &M_FLASH_GET_ROOT_FN, &M_FLASH_GET_ROOT_MI);
     cache_m(k_canvas, "get_worldCamera", 0, &M_CANVAS_GET_CAM_FN, &M_CANVAS_GET_CAM_MI);
@@ -931,9 +1158,44 @@ pub fn install() -> String {
     cache_m(k_cam, "get_rect_Injected", 1, &M_CAM_RECT_FN, &M_CAM_RECT_MI);
     cache_m(k_dm, "get_IsShowDialog", 0, &M_IS_DLG_FN, &M_IS_DLG_MI);
 
+    if !k_go.is_null() {
+        let m_ctor = il2cpp::method_with_param_types(k_go, ".ctor", &["System.String"]);
+        if !m_ctor.is_null() {
+            M_GO_CTOR_MI.store(m_ctor as usize, Ordering::Relaxed);
+        }
+        let m_add = il2cpp::method_with_param_types(k_go, "AddComponent", &["System.Type"]);
+        if !m_add.is_null() {
+            M_GO_ADD_COMP_MI.store(m_add as usize, Ordering::Relaxed);
+        }
+        let m_get = il2cpp::method_with_param_types(k_go, "GetComponent", &["System.Type"]);
+        if !m_get.is_null() {
+            M_GO_GET_COMP_MI.store(m_get as usize, Ordering::Relaxed);
+        }
+    }
+    if !k_graphic.is_null() {
+        let m = il2cpp::method(k_graphic, "set_color", 1);
+        if !m.is_null() {
+            M_GRAPHIC_SET_COLOR_MI.store(m as usize, Ordering::Relaxed);
+        }
+    }
+    if !k_tc.is_null() {
+        let mm = il2cpp::method_with_param_types(k_tc, "SetMulColor", &["UnityEngine.Color"]);
+        if !mm.is_null() {
+            M_TC_SET_MUL_COLOR_MI.store(mm as usize, Ordering::Relaxed);
+        }
+        let md = il2cpp::method_with_param_types(k_tc, "set_DefaultColor", &["UnityEngine.Color"]);
+        if !md.is_null() {
+            M_TC_SET_DEF_COLOR_MI.store(md as usize, Ordering::Relaxed);
+        }
+    }
+
     let m_find = il2cpp::method_with_param_types(k_obj, "FindObjectsOfType", &["System.Type"]);
     if !m_find.is_null() {
         M_FIND_OBJECTS_MI.store(m_find as usize, Ordering::Relaxed);
+    }
+    let m_inst = il2cpp::method_with_param_types(k_obj, "Instantiate", &["UnityEngine.Object"]);
+    if !m_inst.is_null() {
+        M_OBJ_INSTANTIATE_MI.store(m_inst as usize, Ordering::Relaxed);
     }
 
     // Install detours.
@@ -1047,29 +1309,575 @@ unsafe fn resolve_bar_world_pos(gauge: *mut c_void) -> Option<Vec3> {
     Some(out)
 }
 
+unsafe fn clear_native_refs() {
+    NATIVE_ACTIVE.store(false, Ordering::Relaxed);
+    NATIVE_IS_TC.store(false, Ordering::Relaxed);
+    NATIVE_HEADER.store(0, Ordering::Relaxed);
+    NATIVE_GO.store(0, Ordering::Relaxed);
+    NATIVE_TF.store(0, Ordering::Relaxed);
+    for slot in &NATIVE_TEXTS {
+        slot.store(0, Ordering::Relaxed);
+    }
+    NATIVE_LAST_CUR.store(-1, Ordering::Relaxed);
+    NATIVE_LAST_MAX.store(-1, Ordering::Relaxed);
+    NATIVE_LAST_FS.store(-1, Ordering::Relaxed);
+    NATIVE_LAST_TONE.store(-1, Ordering::Relaxed);
+    NATIVE_REAPPLY_FRAMES.store(0, Ordering::Relaxed);
+}
+
+unsafe fn apply_clone_color(text: *mut c_void, color: Color, is_tc: bool) {
+    if text.is_null() || !is_unity_alive(text) {
+        return;
+    }
+    let col_m = M_GRAPHIC_SET_COLOR_MI.load(Ordering::Relaxed) as il2cpp::Method;
+    if !col_m.is_null() {
+        let mut c = color;
+        let mut args = [&mut c as *mut Color as *mut c_void];
+        let _ = il2cpp::runtime_invoke(col_m, text, &mut args);
+    }
+    if is_tc {
+        let ig_f = M_TC_IGNORE_PARENT_COLOR_FN.load(Ordering::Relaxed);
+        let ig_m = M_TC_IGNORE_PARENT_COLOR_MI.load(Ordering::Relaxed);
+        if ig_f != 0 && ig_m != 0 {
+            let g: unsafe extern "C" fn(*mut c_void, bool, *const c_void) =
+                std::mem::transmute(ig_f);
+            g(text, true, ig_m as *const c_void);
+        }
+        let mul_m = M_TC_SET_MUL_COLOR_MI.load(Ordering::Relaxed) as il2cpp::Method;
+        if !mul_m.is_null() {
+            let mut c = color;
+            let mut args = [&mut c as *mut Color as *mut c_void];
+            let _ = il2cpp::runtime_invoke(mul_m, text, &mut args);
+        }
+        let def_m = M_TC_SET_DEF_COLOR_MI.load(Ordering::Relaxed) as il2cpp::Method;
+        if !def_m.is_null() {
+            let mut c = color;
+            let mut args = [&mut c as *mut Color as *mut c_void];
+            let _ = il2cpp::runtime_invoke(def_m, text, &mut args);
+        }
+    }
+}
+
+unsafe fn set_native_visible(visible: bool) {
+    let hptr = HEADER_INST.load(Ordering::Relaxed) as *mut c_void;
+    if hptr.is_null() || !is_unity_alive(hptr) || NATIVE_HEADER.load(Ordering::Relaxed) != hptr as usize {
+        return;
+    }
+    let go = NATIVE_GO.load(Ordering::Relaxed) as *mut c_void;
+    if go.is_null() || !is_unity_alive(go) {
+        return;
+    }
+    let f = M_GO_SET_ACTIVE_FN.load(Ordering::Relaxed);
+    let m = M_GO_SET_ACTIVE_MI.load(Ordering::Relaxed);
+    if f != 0 && m != 0 {
+        let g: unsafe extern "C" fn(*mut c_void, bool, *const c_void) = std::mem::transmute(f);
+        g(go, visible, m as *const c_void);
+    }
+}
+
+unsafe fn tf_get_vec3(tf: *mut c_void, fn_atom: &AtomicUsize, mi_atom: &AtomicUsize) -> Option<Vec3> {
+    if tf.is_null() || !is_unity_alive(tf) {
+        return None;
+    }
+    let f = fn_atom.load(Ordering::Relaxed);
+    let m = mi_atom.load(Ordering::Relaxed);
+    if f == 0 || m == 0 {
+        return None;
+    }
+    let mut out = Vec3::default();
+    let g: unsafe extern "C" fn(*mut c_void, *mut Vec3, *const c_void) = std::mem::transmute(f);
+    g(tf, &mut out, m as *const c_void);
+    Some(out)
+}
+
+unsafe fn tf_set_vec3(tf: *mut c_void, fn_atom: &AtomicUsize, mi_atom: &AtomicUsize, v: Vec3) {
+    if tf.is_null() || !is_unity_alive(tf) {
+        return;
+    }
+    let f = fn_atom.load(Ordering::Relaxed);
+    let m = mi_atom.load(Ordering::Relaxed);
+    if f != 0 && m != 0 {
+        let g: unsafe extern "C" fn(*mut c_void, *const Vec3, *const c_void) =
+            std::mem::transmute(f);
+        g(tf, &v, m as *const c_void);
+    }
+}
+
+unsafe fn call_rt_vec2(rt: *mut c_void, fn_atom: &AtomicUsize, mi_atom: &AtomicUsize, v: Vec2) {
+    let f = fn_atom.load(Ordering::Relaxed);
+    let m = mi_atom.load(Ordering::Relaxed);
+    if f != 0 && m != 0 {
+        let g: unsafe extern "C" fn(*mut c_void, *const Vec2, *const c_void) =
+            std::mem::transmute(f);
+        g(rt, &v, m as *const c_void);
+    }
+}
+
+unsafe fn call_text_i32(text: *mut c_void, fn_atom: &AtomicUsize, mi_atom: &AtomicUsize, v: i32) {
+    let f = fn_atom.load(Ordering::Relaxed);
+    let m = mi_atom.load(Ordering::Relaxed);
+    if f != 0 && m != 0 {
+        let g: unsafe extern "C" fn(*mut c_void, i32, *const c_void) = std::mem::transmute(f);
+        g(text, v, m as *const c_void);
+    }
+}
+
+unsafe fn go_set_layer(go: *mut c_void, layer: i32) {
+    let f = M_GO_SET_LAYER_FN.load(Ordering::Relaxed);
+    let m = M_GO_SET_LAYER_MI.load(Ordering::Relaxed);
+    if layer >= 0 && !go.is_null() && is_unity_alive(go) && f != 0 && m != 0 {
+        let g: unsafe extern "C" fn(*mut c_void, i32, *const c_void) = std::mem::transmute(f);
+        g(go, layer, m as *const c_void);
+    }
+}
+
+unsafe fn go_get_layer(go: *mut c_void) -> i32 {
+    let f = M_GO_GET_LAYER_FN.load(Ordering::Relaxed);
+    let m = M_GO_GET_LAYER_MI.load(Ordering::Relaxed);
+    if !go.is_null() && is_unity_alive(go) && f != 0 && m != 0 {
+        let g: unsafe extern "C" fn(*mut c_void, *const c_void) -> i32 = std::mem::transmute(f);
+        return g(go, m as *const c_void);
+    }
+    -1
+}
+
+unsafe fn tf_set_parent(child: *mut c_void, parent: *mut c_void, world_pos_stays: bool) {
+    let f = M_TF_SET_PARENT_FN.load(Ordering::Relaxed);
+    let m = M_TF_SET_PARENT_MI.load(Ordering::Relaxed);
+    if !child.is_null() && !parent.is_null() && f != 0 && m != 0 {
+        let g: unsafe extern "C" fn(*mut c_void, *mut c_void, bool, *const c_void) =
+            std::mem::transmute(f);
+        g(child, parent, world_pos_stays, m as *const c_void);
+    }
+}
+
+unsafe fn ensure_native_text(gptr: *mut c_void, hptr: *mut c_void) -> bool {
+    if hptr.is_null() || !is_unity_alive(hptr) {
+        clear_native_refs();
+        return false;
+    }
+    let cur_h = NATIVE_HEADER.load(Ordering::Relaxed);
+    let go = NATIVE_GO.load(Ordering::Relaxed) as *mut c_void;
+    let tf = NATIVE_TF.load(Ordering::Relaxed) as *mut c_void;
+    let fg_text = NATIVE_TEXTS[8].load(Ordering::Relaxed) as *mut c_void;
+    if cur_h == hptr as usize
+        && !go.is_null()
+        && is_unity_alive(go)
+        && !tf.is_null()
+        && is_unity_alive(tf)
+        && !fg_text.is_null()
+        && is_unity_alive(fg_text)
+    {
+        return true;
+    }
+
+    clear_native_refs();
+
+    let hdr_canvas = read_ptr_field(hptr, &OFF_HEADER_CANVAS);
+    let ym_text = read_ptr_field(hptr, &OFF_HDR_YM_TEXT);
+    if hdr_canvas.is_null()
+        || !is_unity_alive(hdr_canvas)
+        || ym_text.is_null()
+        || !is_unity_alive(ym_text)
+    {
+        return false;
+    }
+    let hdr_canvas_tf = call_obj0(hdr_canvas, &M_COMP_GET_TF_FN, &M_COMP_GET_TF_MI);
+    let hdr_canvas_go = call_obj0(hdr_canvas, &M_COMP_GET_GO_FN, &M_COMP_GET_GO_MI);
+    let ym_go = call_obj0(ym_text, &M_COMP_GET_GO_FN, &M_COMP_GET_GO_MI);
+    if hdr_canvas_tf.is_null()
+        || !is_unity_alive(hdr_canvas_tf)
+        || hdr_canvas_go.is_null()
+        || !is_unity_alive(hdr_canvas_go)
+        || ym_go.is_null()
+        || !is_unity_alive(ym_go)
+    {
+        return false;
+    }
+
+    let k_go = K_GO.load(Ordering::Relaxed) as il2cpp::Class;
+    let k_text = K_TEXT.load(Ordering::Relaxed) as il2cpp::Class;
+    let k_tc = K_TEXT_COMMON.load(Ordering::Relaxed) as il2cpp::Class;
+    let k_canvas = K_CANVAS.load(Ordering::Relaxed) as il2cpp::Class;
+    let m_ctor = M_GO_CTOR_MI.load(Ordering::Relaxed) as il2cpp::Method;
+    let m_add = M_GO_ADD_COMP_MI.load(Ordering::Relaxed) as il2cpp::Method;
+    let m_get = M_GO_GET_COMP_MI.load(Ordering::Relaxed) as il2cpp::Method;
+    let m_inst = M_OBJ_INSTANTIATE_MI.load(Ordering::Relaxed) as il2cpp::Method;
+    if k_go.is_null()
+        || (k_text.is_null() && k_tc.is_null())
+        || m_ctor.is_null()
+        || m_add.is_null()
+        || m_get.is_null()
+        || m_inst.is_null()
+    {
+        return false;
+    }
+
+    let hdr_layer = go_get_layer(hdr_canvas_go);
+    let mut hdr_order: i32 = -1;
+    let go_f = M_CANVAS_GET_ORDER_FN.load(Ordering::Relaxed);
+    let go_m = M_CANVAS_GET_ORDER_MI.load(Ordering::Relaxed);
+    if go_f != 0 && go_m != 0 {
+        let g: unsafe extern "C" fn(*mut c_void, *const c_void) -> i32 = std::mem::transmute(go_f);
+        hdr_order = g(hdr_canvas, go_m as *const c_void);
+    }
+
+    // Create nested Canvas wrapper directly under PartsSingleModeCommonHeader._canvas so Unity
+    // owns its teardown cleanly during scene unload (we never call Object.Destroy).
+    let wrapper_go = il2cpp::object_new(k_go);
+    if wrapper_go.is_null() {
+        return false;
+    }
+    let name_str = il2cpp::new_string("TracksideEnergyCanvas");
+    let mut ctor_args = [name_str];
+    let _ = il2cpp::runtime_invoke(m_ctor, wrapper_go, &mut ctor_args);
+    if !is_unity_alive(wrapper_go) {
+        return false;
+    }
+    go_set_layer(wrapper_go, hdr_layer);
+
+    let mut wrapper_tf = call_obj0(wrapper_go, &M_GO_GET_TF_FN, &M_GO_GET_TF_MI);
+    if wrapper_tf.is_null() || !is_unity_alive(wrapper_tf) {
+        return false;
+    }
+    tf_set_parent(wrapper_tf, hdr_canvas_tf, false);
+
+    let mut sort_layer_name = String::new();
+    let base_order = read_i32_field(gptr, &OFF_HP_SORT_ORDER).unwrap_or(500);
+    let target_order = hdr_order.max(base_order) + 50;
+    let mut wrapper_is_root = false;
+    if !k_canvas.is_null() {
+        let cv_ty = il2cpp::type_object(k_canvas);
+        if !cv_ty.is_null() {
+            let mut ac = [cv_ty];
+            let cv = il2cpp::runtime_invoke(m_add, wrapper_go, &mut ac);
+            if !cv.is_null() && is_unity_alive(cv) {
+                let ov_f = M_CANVAS_SET_OVRSORT_FN.load(Ordering::Relaxed);
+                let ov_m = M_CANVAS_SET_OVRSORT_MI.load(Ordering::Relaxed);
+                if ov_f != 0 && ov_m != 0 {
+                    let g: unsafe extern "C" fn(*mut c_void, bool, *const c_void) =
+                        std::mem::transmute(ov_f);
+                    g(cv, true, ov_m as *const c_void);
+                }
+                let layer_ptr = read_ptr_field(gptr, &OFF_HP_SORT_LAYER);
+                if !layer_ptr.is_null() {
+                    sort_layer_name = il2cpp::read_string(layer_ptr);
+                    let ly_f = M_CANVAS_SET_LAYER_FN.load(Ordering::Relaxed);
+                    let ly_m = M_CANVAS_SET_LAYER_MI.load(Ordering::Relaxed);
+                    if ly_f != 0 && ly_m != 0 {
+                        let g: unsafe extern "C" fn(*mut c_void, *mut c_void, *const c_void) =
+                            std::mem::transmute(ly_f);
+                        g(cv, layer_ptr, ly_m as *const c_void);
+                    }
+                }
+                let so_f = M_CANVAS_SET_ORDER_FN.load(Ordering::Relaxed);
+                let so_m = M_CANVAS_SET_ORDER_MI.load(Ordering::Relaxed);
+                if so_f != 0 && so_m != 0 {
+                    let g: unsafe extern "C" fn(*mut c_void, i32, *const c_void) =
+                        std::mem::transmute(so_f);
+                    g(cv, target_order, so_m as *const c_void);
+                }
+                wrapper_is_root = call_bool0(cv, &M_CANVAS_IS_ROOT_FN, &M_CANVAS_IS_ROOT_MI);
+            }
+        }
+    }
+
+    // Re-fetch wrapper transform after AddComponent<Canvas> turns it into a RectTransform.
+    wrapper_tf = call_obj0(wrapper_go, &M_GO_GET_TF_FN, &M_GO_GET_TF_MI);
+    if wrapper_tf.is_null() || !is_unity_alive(wrapper_tf) {
+        return false;
+    }
+    let ls_f = M_TF_LAST_SIBLING_FN.load(Ordering::Relaxed);
+    let ls_m = M_TF_LAST_SIBLING_MI.load(Ordering::Relaxed);
+    if ls_f != 0 && ls_m != 0 {
+        let g: unsafe extern "C" fn(*mut c_void, *const c_void) = std::mem::transmute(ls_f);
+        g(wrapper_tf, ls_m as *const c_void);
+    }
+    let mid = Vec2 { x: 0.5, y: 0.5 };
+    call_rt_vec2(wrapper_tf, &M_RT_ANCHOR_MIN_FN, &M_RT_ANCHOR_MIN_MI, mid);
+    call_rt_vec2(wrapper_tf, &M_RT_ANCHOR_MAX_FN, &M_RT_ANCHOR_MAX_MI, mid);
+    call_rt_vec2(wrapper_tf, &M_RT_PIVOT_FN, &M_RT_PIVOT_MI, mid);
+    tf_set_vec3(wrapper_tf, &M_TF_SET_LPOS_FN, &M_TF_SET_LPOS_MI, Vec3::default());
+    tf_set_vec3(
+        wrapper_tf,
+        &M_TF_SET_LSCALE_FN,
+        &M_TF_SET_LSCALE_MI,
+        Vec3 { x: 1.0, y: 1.0, z: 1.0 },
+    );
+
+    let fs = (24.0 * size()).round().clamp(12.0, 64.0) as i32;
+    let white = Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 };
+    // 8-direction solid white outline behind 1 rich-text foreground clone.
+    let offsets: [Vec3; 9] = [
+        Vec3 { x: -2.0, y: -2.0, z: 0.0 },
+        Vec3 { x: 2.0, y: -2.0, z: 0.0 },
+        Vec3 { x: -2.0, y: 2.0, z: 0.0 },
+        Vec3 { x: 2.0, y: 2.0, z: 0.0 },
+        Vec3 { x: -2.4, y: 0.0, z: 0.0 },
+        Vec3 { x: 2.4, y: 0.0, z: 0.0 },
+        Vec3 { x: 0.0, y: -2.4, z: 0.0 },
+        Vec3 { x: 0.0, y: 2.4, z: 0.0 },
+        Vec3 { x: 0.0, y: 0.0, z: 0.0 },
+    ];
+
+    let mul_m = M_TC_SET_MUL_COLOR_MI.load(Ordering::Relaxed) as il2cpp::Method;
+    let def_m = M_TC_SET_DEF_COLOR_MI.load(Ordering::Relaxed) as il2cpp::Method;
+    let sa_f = M_GO_SET_ACTIVE_FN.load(Ordering::Relaxed);
+    let sa_m = M_GO_SET_ACTIVE_MI.load(Ordering::Relaxed);
+    let rc_f = M_GRAPHIC_SET_RAYCAST_FN.load(Ordering::Relaxed);
+    let rc_m = M_GRAPHIC_SET_RAYCAST_MI.load(Ordering::Relaxed);
+    let rt_f = M_TEXT_SET_RICHTEXT_FN.load(Ordering::Relaxed);
+    let rt_m = M_TEXT_SET_RICHTEXT_MI.load(Ordering::Relaxed);
+
+    let mut is_tc_any = false;
+    let mut created_texts = [std::ptr::null_mut(); 9];
+    for (i, offset) in offsets.iter().enumerate() {
+        let mut inst_args = [ym_go];
+        let cloned_go = il2cpp::runtime_invoke(m_inst, std::ptr::null_mut(), &mut inst_args);
+        if cloned_go.is_null() || !is_unity_alive(cloned_go) {
+            if sa_f != 0 && sa_m != 0 {
+                let g: unsafe extern "C" fn(*mut c_void, bool, *const c_void) =
+                    std::mem::transmute(sa_f);
+                g(wrapper_go, false, sa_m as *const c_void);
+            }
+            return false;
+        }
+        let cloned_tf = call_obj0(cloned_go, &M_GO_GET_TF_FN, &M_GO_GET_TF_MI);
+        if cloned_tf.is_null() || !is_unity_alive(cloned_tf) {
+            if sa_f != 0 && sa_m != 0 {
+                let g: unsafe extern "C" fn(*mut c_void, bool, *const c_void) =
+                    std::mem::transmute(sa_f);
+                g(wrapper_go, false, sa_m as *const c_void);
+            }
+            return false;
+        }
+        tf_set_parent(cloned_tf, wrapper_tf, false);
+        go_set_layer(cloned_go, hdr_layer);
+        if sa_f != 0 && sa_m != 0 {
+            let g: unsafe extern "C" fn(*mut c_void, bool, *const c_void) =
+                std::mem::transmute(sa_f);
+            g(cloned_go, true, sa_m as *const c_void);
+        }
+
+        let mut is_tc = false;
+        let mut cloned_text: *mut c_void = std::ptr::null_mut();
+        if !k_tc.is_null() {
+            let tc_ty = il2cpp::type_object(k_tc);
+            if !tc_ty.is_null() {
+                let mut gc_args = [tc_ty];
+                let comp = il2cpp::runtime_invoke(m_get, cloned_go, &mut gc_args);
+                if !comp.is_null() && is_unity_alive(comp) {
+                    cloned_text = comp;
+                    is_tc = true;
+                }
+            }
+        }
+        if cloned_text.is_null() && !k_text.is_null() {
+            let t_ty = il2cpp::type_object(k_text);
+            if !t_ty.is_null() {
+                let mut gc_args = [t_ty];
+                let comp = il2cpp::runtime_invoke(m_get, cloned_go, &mut gc_args);
+                if !comp.is_null() && is_unity_alive(comp) {
+                    cloned_text = comp;
+                }
+            }
+        }
+        if cloned_text.is_null() || !is_unity_alive(cloned_text) {
+            if sa_f != 0 && sa_m != 0 {
+                let g: unsafe extern "C" fn(*mut c_void, bool, *const c_void) =
+                    std::mem::transmute(sa_f);
+                g(wrapper_go, false, sa_m as *const c_void);
+            }
+            return false;
+        }
+        if is_tc {
+            is_tc_any = true;
+        }
+
+        call_rt_vec2(cloned_tf, &M_RT_ANCHOR_MIN_FN, &M_RT_ANCHOR_MIN_MI, mid);
+        call_rt_vec2(cloned_tf, &M_RT_ANCHOR_MAX_FN, &M_RT_ANCHOR_MAX_MI, mid);
+        call_rt_vec2(cloned_tf, &M_RT_PIVOT_FN, &M_RT_PIVOT_MI, mid);
+        call_rt_vec2(cloned_tf, &M_RT_SIZE_DELTA_FN, &M_RT_SIZE_DELTA_MI, Vec2 { x: 260.0, y: 64.0 });
+        tf_set_vec3(
+            cloned_tf,
+            &M_TF_SET_LSCALE_FN,
+            &M_TF_SET_LSCALE_MI,
+            Vec3 { x: 1.0, y: 1.0, z: 1.0 },
+        );
+        tf_set_vec3(cloned_tf, &M_TF_SET_LPOS_FN, &M_TF_SET_LPOS_MI, *offset);
+
+        call_text_i32(cloned_text, &M_TEXT_SET_SIZE_FN, &M_TEXT_SET_SIZE_MI, fs);
+        call_text_i32(cloned_text, &M_TEXT_SET_ALIGN_FN, &M_TEXT_SET_ALIGN_MI, 4 /* MiddleCenter */);
+        call_text_i32(cloned_text, &M_TEXT_SET_HOVER_FN, &M_TEXT_SET_HOVER_MI, 1 /* Overflow */);
+        call_text_i32(cloned_text, &M_TEXT_SET_VOVER_FN, &M_TEXT_SET_VOVER_MI, 1 /* Overflow */);
+        if rc_f != 0 && rc_m != 0 {
+            let g: unsafe extern "C" fn(*mut c_void, bool, *const c_void) =
+                std::mem::transmute(rc_f);
+            g(cloned_text, false, rc_m as *const c_void);
+        }
+        if rt_f != 0 && rt_m != 0 {
+            let g: unsafe extern "C" fn(*mut c_void, bool, *const c_void) =
+                std::mem::transmute(rt_f);
+            g(cloned_text, i == 8, rt_m as *const c_void);
+        }
+        apply_clone_color(cloned_text, white, is_tc);
+        created_texts[i] = cloned_text;
+    }
+
+    if let Some(pos) = resolve_bar_world_pos(gptr) {
+        tf_set_vec3(wrapper_tf, &M_TF_SET_POS_FN, &M_TF_SET_POS_MI, pos);
+        if let Some(mut lp) = tf_get_vec3(wrapper_tf, &M_TF_GET_LPOS_FN, &M_TF_GET_LPOS_MI) {
+            lp.x = BAR_CENTER_X_PX;
+            lp.y += BAR_JP_OFFSET_Y_PX;
+            lp.z = 0.0;
+            tf_set_vec3(wrapper_tf, &M_TF_SET_LPOS_FN, &M_TF_SET_LPOS_MI, lp);
+        }
+    }
+    let lpos = tf_get_vec3(wrapper_tf, &M_TF_GET_LPOS_FN, &M_TF_GET_LPOS_MI);
+
+    NATIVE_HEADER.store(hptr as usize, Ordering::Relaxed);
+    NATIVE_GO.store(wrapper_go as usize, Ordering::Relaxed);
+    NATIVE_TF.store(wrapper_tf as usize, Ordering::Relaxed);
+    for (i, ptr) in created_texts.iter().enumerate() {
+        NATIVE_TEXTS[i].store(*ptr as usize, Ordering::Relaxed);
+    }
+    NATIVE_LAST_FS.store(fs, Ordering::Relaxed);
+    NATIVE_IS_TC.store(is_tc_any, Ordering::Relaxed);
+    NATIVE_REAPPLY_FRAMES.store(30, Ordering::Relaxed);
+    NATIVE_ACTIVE.store(true, Ordering::Relaxed);
+    log(&format!(
+        "native TextCommon attached: hdr_layer={hdr_layer} hdr_order={hdr_order} is_root={wrapper_is_root} sort_layer='{sort_layer_name}' order={target_order} is_tc={is_tc_any} fs={fs} mul_ok={} def_ok={} lpos={:?}",
+        !mul_m.is_null(),
+        !def_m.is_null(),
+        lpos.map(|p| (p.x, p.y, p.z)),
+    ));
+    true
+}
+
+unsafe fn update_native_text(gptr: *mut c_void, hptr: *mut c_void) {
+    if !ensure_native_text(gptr, hptr) {
+        return;
+    }
+    set_native_visible(true);
+    let rt = NATIVE_TF.load(Ordering::Relaxed) as *mut c_void;
+    let fg_text = NATIVE_TEXTS[8].load(Ordering::Relaxed) as *mut c_void;
+    if rt.is_null() || !is_unity_alive(rt) || fg_text.is_null() || !is_unity_alive(fg_text) {
+        clear_native_refs();
+        return;
+    }
+
+    let reapply = NATIVE_REAPPLY_FRAMES.load(Ordering::Relaxed);
+    if reapply > 0 {
+        NATIVE_REAPPLY_FRAMES.store(reapply - 1, Ordering::Relaxed);
+    }
+    let is_tc = NATIVE_IS_TC.load(Ordering::Relaxed);
+
+    let (cur, max, tone) = match state().lock() {
+        Ok(mut st) => st.displayed_with_tone(Instant::now()),
+        Err(_) => return,
+    };
+    let tone_i = tone as i32;
+    if reapply > 0
+        || cur != NATIVE_LAST_CUR.load(Ordering::Relaxed)
+        || max != NATIVE_LAST_MAX.load(Ordering::Relaxed)
+        || tone_i != NATIVE_LAST_TONE.load(Ordering::Relaxed)
+    {
+        let plain = format!("{cur} / {max}");
+        let rich = match tone {
+            PreviewTone::Normal => format!("<color=#794016>{cur} / {max}</color>"),
+            PreviewTone::Loss => format!("<color=#1993EC>{cur}</color><color=#794016> / {max}</color>"),
+            PreviewTone::Gain => format!("<color=#FF7400>{cur}</color><color=#794016> / {max}</color>"),
+        };
+        let il_plain = il2cpp::new_string(&plain);
+        let il_rich = il2cpp::new_string(&rich);
+        let (st_f, st_m) = if is_tc
+            && M_TC_SET_TEXT_FN.load(Ordering::Relaxed) != 0
+            && M_TC_SET_TEXT_MI.load(Ordering::Relaxed) != 0
+        {
+            (
+                M_TC_SET_TEXT_FN.load(Ordering::Relaxed),
+                M_TC_SET_TEXT_MI.load(Ordering::Relaxed),
+            )
+        } else {
+            (
+                M_TEXT_SET_TEXT_FN.load(Ordering::Relaxed),
+                M_TEXT_SET_TEXT_MI.load(Ordering::Relaxed),
+            )
+        };
+        if st_f != 0 && st_m != 0 {
+            let g: unsafe extern "C" fn(*mut c_void, *mut c_void, *const c_void) =
+                std::mem::transmute(st_f);
+            for (i, slot) in NATIVE_TEXTS.iter().enumerate() {
+                let t = slot.load(Ordering::Relaxed) as *mut c_void;
+                if !t.is_null() && is_unity_alive(t) {
+                    g(t, if i == 8 { il_rich } else { il_plain }, st_m as *const c_void);
+                }
+            }
+            NATIVE_LAST_CUR.store(cur, Ordering::Relaxed);
+            NATIVE_LAST_MAX.store(max, Ordering::Relaxed);
+            NATIVE_LAST_TONE.store(tone_i, Ordering::Relaxed);
+        }
+    }
+
+    let fs = (24.0 * size()).round().clamp(12.0, 64.0) as i32;
+    if reapply > 0 || fs != NATIVE_LAST_FS.load(Ordering::Relaxed) {
+        for slot in &NATIVE_TEXTS {
+            let t = slot.load(Ordering::Relaxed) as *mut c_void;
+            if !t.is_null() && is_unity_alive(t) {
+                call_text_i32(t, &M_TEXT_SET_SIZE_FN, &M_TEXT_SET_SIZE_MI, fs);
+            }
+        }
+        NATIVE_LAST_FS.store(fs, Ordering::Relaxed);
+    }
+
+    if reapply > 0 {
+        let white = Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 };
+        for slot in &NATIVE_TEXTS {
+            let t = slot.load(Ordering::Relaxed) as *mut c_void;
+            if !t.is_null() && is_unity_alive(t) {
+                apply_clone_color(t, white, is_tc);
+            }
+        }
+    }
+
+    if let Some(bar_pos) = resolve_bar_world_pos(gptr) {
+        tf_set_vec3(rt, &M_TF_SET_POS_FN, &M_TF_SET_POS_MI, bar_pos);
+        if let Some(mut lp) = tf_get_vec3(rt, &M_TF_GET_LPOS_FN, &M_TF_GET_LPOS_MI) {
+            lp.x = BAR_CENTER_X_PX;
+            lp.y += BAR_JP_OFFSET_Y_PX;
+            lp.z = 0.0;
+            tf_set_vec3(rt, &M_TF_SET_LPOS_FN, &M_TF_SET_LPOS_MI, lp);
+        }
+    }
+}
+
 pub fn poll() {
-    if !ENABLED.load(Ordering::Relaxed) || MOCK_MODE.load(Ordering::Relaxed) {
-        return;
-    }
-    let gptr = GAUGE_INST.load(Ordering::Relaxed) as *mut c_void;
-    if gptr.is_null() {
-        GAUGE_LIVE.store(false, Ordering::Relaxed);
-        return;
-    }
     unsafe {
+        let mut hptr = HEADER_INST.load(Ordering::Relaxed) as *mut c_void;
+        if hptr.is_null() || !is_unity_alive(hptr) {
+            HEADER_INST.store(0, Ordering::Relaxed);
+            hptr = std::ptr::null_mut();
+            clear_native_refs();
+        }
+        if !ENABLED.load(Ordering::Relaxed) || MOCK_MODE.load(Ordering::Relaxed) {
+            set_native_visible(false);
+            return;
+        }
+        let gptr = GAUGE_INST.load(Ordering::Relaxed) as *mut c_void;
+        if gptr.is_null() {
+            GAUGE_LIVE.store(false, Ordering::Relaxed);
+            set_native_visible(false);
+            return;
+        }
         if !is_unity_alive(gptr) {
             GAUGE_INST.store(0, Ordering::Relaxed);
             GAUGE_LIVE.store(false, Ordering::Relaxed);
             AUTO_VALID.store(false, Ordering::Relaxed);
+            set_native_visible(false);
             if let Ok(mut st) = state().lock() {
                 st.clear_preview();
             }
             return;
-        }
-        let mut hptr = HEADER_INST.load(Ordering::Relaxed) as *mut c_void;
-        if !hptr.is_null() && !is_unity_alive(hptr) {
-            HEADER_INST.store(0, Ordering::Relaxed);
-            hptr = std::ptr::null_mut();
         }
 
         let go = call_obj0(gptr, &M_COMP_GET_GO_FN, &M_COMP_GET_GO_MI);
@@ -1079,8 +1887,12 @@ pub fn poll() {
         let live = active_in_hier && is_in && HEADER_VISIBLE.load(Ordering::Relaxed);
         GAUGE_LIVE.store(live, Ordering::Relaxed);
         if !live {
+            set_native_visible(false);
             return;
         }
+
+        // Update native Unity UI Text locked directly to the energy bar.
+        update_native_text(gptr, hptr);
 
         // Sample DialogManager.get_IsShowDialog() for modal dimming.
         let df = M_IS_DLG_FN.load(Ordering::Relaxed);
@@ -1156,6 +1968,9 @@ pub(crate) fn draw_overlay(ui: &hudhook::imgui::Ui) {
         return;
     }
     let edit = edit_mode();
+    if NATIVE_ACTIVE.load(Ordering::Relaxed) && !edit && !MOCK_MODE.load(Ordering::Relaxed) {
+        return;
+    }
     if !active() && !edit {
         return;
     }
@@ -1164,18 +1979,20 @@ pub(crate) fn draw_overlay(ui: &hudhook::imgui::Ui) {
         return;
     }
 
-    let (cur, max) = {
+    let (cur, max, tone) = {
         let mut st = match state().lock() {
             Ok(g) => g,
             Err(_) => return,
         };
         if !st.initialized && edit {
-            (80, 100)
+            (80, 100, PreviewTone::Normal)
         } else {
-            st.displayed_at(Instant::now())
+            st.displayed_with_tone(Instant::now())
         }
     };
-    let text = format!("{cur} / {max}");
+    let cur_str = format!("{cur}");
+    let rest_str = format!(" / {max}");
+    let text = format!("{cur_str}{rest_str}");
 
     let auto_ok = AUTO_VALID.load(Ordering::Relaxed);
     let (cx, cy) = if auto_ok {
@@ -1199,8 +2016,7 @@ pub(crate) fn draw_overlay(ui: &hudhook::imgui::Ui) {
     let vfont = VALUE_FONT.with(|c| c.get());
     let pad = if edit { [10.0, 4.0] } else { [6.0, 4.0] };
 
-    let reset_now = RESET_WIN_POS.swap(false, Ordering::Relaxed);
-    let cond = if edit && !reset_now {
+    let cond = if edit {
         Condition::FirstUseEver
     } else {
         Condition::Always
@@ -1243,12 +2059,16 @@ pub(crate) fn draw_overlay(ui: &hudhook::imgui::Ui) {
         let dl = ui.get_window_draw_list();
         let o = (1.6 * scale).clamp(1.0, 3.5);
         let d = o * 0.75;
-        let outline_col = [0.290, 0.149, 0.086, alpha]; // #4A2616
-        let shadow_col = [0.0, 0.0, 0.0, 0.35 * alpha];
-        let text_col = [1.0, 1.0, 1.0, alpha]; // identical white at 0 energy
+        let outline_col = [1.0, 1.0, 1.0, alpha]; // crisp white border matching JP
+        let brown_col = [0.475, 0.251, 0.086, alpha]; // #794016
+        let cur_col = match tone {
+            PreviewTone::Normal => brown_col,
+            PreviewTone::Loss => [0.098, 0.576, 0.925, alpha], // #1993EC
+            PreviewTone::Gain => [1.0, 0.455, 0.0, alpha],     // #FF7400
+        };
+        let cur_w = ui.calc_text_size(&cur_str)[0];
 
-        // Subtle drop shadow + crisp 8-direction dark-brown outline.
-        dl.add_text([cursor[0], cursor[1] + o + 1.0], shadow_col, &text);
+        // Crisp 8-direction white outline.
         for [ox, oy] in [
             [-o, 0.0],
             [o, 0.0],
@@ -1261,7 +2081,8 @@ pub(crate) fn draw_overlay(ui: &hudhook::imgui::Ui) {
         ] {
             dl.add_text([cursor[0] + ox, cursor[1] + oy], outline_col, &text);
         }
-        dl.add_text(cursor, text_col, &text);
+        dl.add_text(cursor, cur_col, &cur_str);
+        dl.add_text([cursor[0] + cur_w, cursor[1]], brown_col, &rest_str);
 
         if edit {
             let wp = ui.window_pos();
@@ -1297,7 +2118,7 @@ pub(crate) fn draw_overlay(ui: &hudhook::imgui::Ui) {
 // ── Menu panel ──────────────────────────────────────────────────────────────────
 
 pub(crate) fn draw_menu_panel(ui: &hudhook::imgui::Ui, w: f32) {
-    use crate::overlay::{btn, help_icon, label_beside, pink_slider_f32, status_dot, toggle_row, DIM, GOOD, WARN};
+    use crate::overlay::{help_icon, label_beside, pink_slider_f32, status_dot, toggle_row, DIM, GOOD, WARN};
     ui.dummy([0.0, 4.0]);
     if active() {
         status_dot(ui, GOOD, "Career bar active");
@@ -1307,20 +2128,13 @@ pub(crate) fn draw_menu_panel(ui: &hudhook::imgui::Ui, w: f32) {
     ui.same_line();
     help_icon(
         ui,
-        "Draws JP-style current / max energy numbers directly over the career energy bar. Tracks training hover previews, drain countdowns, Wit recovery, events, Rest/Recreation, and max energy changes.",
+        "Draws JP-style current / max energy numbers natively inside the career energy bar. Tracks training hover previews, drain countdowns, Wit recovery, events, Rest/Recreation, and max energy changes.",
     );
     ui.dummy([0.0, 8.0]);
 
     let en = is_enabled();
     if toggle_row(ui, "##ec_on", "Show energy numbers", en, w) {
         set_enabled(!en);
-    }
-    let ed = edit_mode();
-    if toggle_row(ui, "##ec_edit", "Edit \u{2014} drag to align", ed, w) {
-        set_edit_mode(!ed);
-    }
-    if ed {
-        ui.text_colored(DIM, "Drag the number onto the energy bar. Switch Edit off to save.");
     }
     ui.dummy([0.0, 4.0]);
     let mut sz = size();
@@ -1332,18 +2146,15 @@ pub(crate) fn draw_menu_panel(ui: &hudhook::imgui::Ui, w: f32) {
     ui.same_line();
     ui.text_colored(DIM, &format!("{sz:.2}x"));
 
-    ui.dummy([0.0, 4.0]);
-    if btn(ui, "##ec_reset", "Reset position") {
-        reset_position();
-    }
-
     if let Ok(mut st) = state().lock() {
         if st.initialized {
             let (cur, max) = st.displayed_at(Instant::now());
-            let mode_lbl = if AUTO_VALID.load(Ordering::Relaxed) {
+            let mode_lbl = if NATIVE_ACTIVE.load(Ordering::Relaxed) {
+                "native UI"
+            } else if AUTO_VALID.load(Ordering::Relaxed) {
                 "auto-anchored"
             } else {
-                "manual position"
+                "manual"
             };
             ui.dummy([0.0, 6.0]);
             ui.text_colored(DIM, &format!("Current: {cur} / {max}  ({mode_lbl})"));
@@ -1455,5 +2266,58 @@ mod tests {
         // Packet arriving later must not clobber live gauge value.
         st.on_packet_seed(55, 100);
         assert_eq!(st.displayed_at(Instant::now()), (0, 104));
+    }
+
+    #[test]
+    fn preview_tone_blue_loss_and_orange_gain() {
+        let mut st = EnergyState::default();
+        st.on_setup(80, 100);
+        assert_eq!(st.displayed_with_tone(Instant::now()), (80, 100, PreviewTone::Normal));
+
+        // Drain training preview -> blue
+        st.on_preview(80, 60);
+        assert_eq!(st.displayed_with_tone(Instant::now()), (60, 100, PreviewTone::Loss));
+
+        // Hover exit / revert -> brown
+        st.on_set_value(80);
+        assert_eq!(st.displayed_with_tone(Instant::now()), (80, 100, PreviewTone::Normal));
+
+        // Wit recovery preview -> orange
+        st.on_preview(80, 90);
+        assert_eq!(st.displayed_with_tone(Instant::now()), (90, 100, PreviewTone::Gain));
+
+        // Max-energy Wit recovery preview -> orange capped at max
+        st.on_preview(100, 105);
+        assert_eq!(st.displayed_with_tone(Instant::now()), (100, 100, PreviewTone::Gain));
+
+        // Training exec animation -> normal brown
+        let t0 = Instant::now();
+        st.on_play_exec(65, 80, t0, 1.0);
+        assert_eq!(st.displayed_with_tone(t0).2, PreviewTone::Normal);
+    }
+
+    #[test]
+    fn play5_training_drain_and_wit_previews() {
+        let mut st = EnergyState::default();
+        st.on_setup(75, 100);
+        let t0 = Instant::now();
+
+        // Drain preview via PlayValue/5
+        st.on_play5_values(75, 75, 55, 75, 0, t0, 1.0);
+        assert_eq!(st.displayed_with_tone(t0), (55, 100, PreviewTone::Loss));
+
+        // Wit recovery preview via PlayValue/5
+        st.on_play5_values(75, 75, 75, 0, 80, t0, 1.0);
+        assert_eq!(st.displayed_with_tone(t0), (80, 100, PreviewTone::Gain));
+
+        // Full-energy Wit preview stays orange at max
+        st.on_setup(100, 100);
+        st.on_play5_values(100, 100, 100, 0, 100, t0, 1.0);
+        assert_eq!(st.displayed_with_tone(t0), (100, 100, PreviewTone::Gain));
+
+        // Cancel / idle via PlayValue/5
+        st.on_setup(75, 100);
+        st.on_play5_values(75, 75, 75, 0, 0, t0, 1.0);
+        assert_eq!(st.displayed_with_tone(t0), (75, 100, PreviewTone::Normal));
     }
 }
